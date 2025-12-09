@@ -1,10 +1,202 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Регистрация - Электронный учебник</title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #2c3e50;
+      --secondary-color: #3498db;
+      --success-color: #27ae60;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .auth-container {
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      max-width: 450px;
+      width: 100%;
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .auth-header h1 {
+      color: var(--primary-color);
+      font-size: 2rem;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .auth-header p {
+      color: #666;
+      margin: 0;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      color: var(--primary-color);
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .form-control {
+      border: 1px solid #ddd;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 1rem;
+    }
+
+    .form-control:focus {
+      border-color: var(--secondary-color);
+      box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+    }
+
+    .btn-register {
+      background-color: var(--secondary-color);
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 4px;
+      font-weight: 600;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 1rem;
+    }
+
+    .btn-register:hover {
+      background-color: #2980b9;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .auth-link {
+      text-align: center;
+      margin-top: 20px;
+      color: #666;
+    }
+
+    .auth-link a {
+      color: var(--secondary-color);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .auth-link a:hover {
+      text-decoration: underline;
+    }
+
+    .alert {
+      margin-bottom: 20px;
+    }
+
+    .input-group {
+      position: relative;
+    }
+
+    .input-group .form-control {
+      padding-left: 38px;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #999;
+    }
+  </style>
 </head>
 <body>
-$END$
+
+<div class="auth-container">
+  <div class="auth-header">
+    <h1><i class="fas fa-user-plus"></i> Регистрация</h1>
+    <p>Создайте аккаунт для доступа к учебнику</p>
+  </div>
+
+  <div th:if="${error}" class="alert alert-danger" role="alert">
+    <i class="fas fa-exclamation-circle"></i>
+    <span th:text="${error}"></span>
+  </div>
+
+  <form method="post">
+    <div class="form-group">
+      <label for="fullName">Полное имя</label>
+      <div class="input-group">
+        <i class="fas fa-user input-icon"></i>
+        <input type="text" class="form-control" id="fullName" name="fullName" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="username">Логин</label>
+      <div class="input-group">
+        <i class="fas fa-at input-icon"></i>
+        <input type="text" class="form-control" id="username" name="username" required>
+      </div>
+      <small class="form-text text-muted">Используйте только буквы, цифры и подчёркивание</small>
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email</label>
+      <div class="input-group">
+        <i class="fas fa-envelope input-icon"></i>
+        <input type="email" class="form-control" id="email" name="email" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Пароль</label>
+      <div class="input-group">
+        <i class="fas fa-lock input-icon"></i>
+        <input type="password" class="form-control" id="password" name="password" required minlength="6">
+      </div>
+      <small class="form-text text-muted">Минимум 6 символов</small>
+    </div>
+
+    <div class="form-group">
+      <label for="passwordConfirm">Подтверждение пароля</label>
+      <div class="input-group">
+        <i class="fas fa-lock input-icon"></i>
+        <input type="password" class="form-control" id="passwordConfirm" name="passwordConfirm" required minlength="6">
+      </div>
+    </div>
+
+    <button type="submit" class="btn-register">
+      <i class="fas fa-user-plus"></i> Зарегистрироваться
+    </button>
+  </form>
+
+  <div class="auth-link">
+    Уже есть аккаунт? <a href="/auth/login">Войти</a>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
 </body>
 </html>

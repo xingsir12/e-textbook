@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Все темы - Электронный учебник "Базы данных"</title>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #2980b9 100%);
+            color: white;
+            padding: 50px 0;
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .page-header .lead {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .page-header .btn {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-weight: 600;
+            border-radius: 4px;
+            text-decoration: none;
+            transition: all 0.2s;
+            margin-top: 20px;
+            display: inline-block;
+        }
+
+        .page-header .btn:hover {
+            background-color: #229954;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            color: white;
+        }
+
+        .topic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .topic-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: all 0.3s;
+            border-top: 4px solid var(--secondary-color);
+        }
+
+        .topic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+
+        .topic-card-header {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #2980b9 100%);
+            color: white;
+            padding: 20px;
+        }
+
+        .topic-card-header h3 {
+            margin: 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .topic-card-body {
+            padding: 20px;
+        }
+
+        .topic-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            min-height: 60px;
+        }
+
+        .topic-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #999;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .topic-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .topic-actions a {
+            flex: 1;
+            min-width: 100px;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            text-decoration: none;
+            border-radius: 4px;
+            text-align: center;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .btn-open {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-open:hover {
+            background-color: #2980b9;
+            color: white;
+        }
+
+        .btn-edit {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background-color: #e67e22;
+            color: white;
+        }
+
+        .btn-delete {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background-color: #c0392b;
+            color: white;
+        }
+
+        .no-topics {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .no-topics i {
+            font-size: 4rem;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        .no-topics h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .no-topics p {
+            color: #999;
+            margin-bottom: 20px;
+        }
+
+        .add-topic-btn {
+            display: inline-block;
+            background-color: var(--success-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .add-topic-btn:hover {
+            background-color: #229954;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            color: white;
+        }
+
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-book"></i> Учебник "Базы данных"
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Главная</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/topics">Все темы</a></li>
+            </ul>
+            <form class="d-flex ms-3" action="/search" method="get">
+                <input class="form-control form-control-sm" type="search" name="query" placeholder="Поиск...">
+                <button class="btn btn-outline-light btn-sm" type="submit">
+                    <i class="fas fa-search"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-layer-group"></i> Все темы учебника</h1>
+        <p class="lead">Выберите интересующий вас раздел "Баз данных"</p>
+        <a href="/topics/new" class="btn">
+            <i class="fas fa-plus"></i> Добавить новую тему
+        </a>
+    </div>
+</div>
+
+<div class="container">
+
+    <div th:if="${not #lists.isEmpty(topics)}">
+        <div class="topic-grid">
+            <div th:each="topic : ${topics}" class="topic-card">
+                <div class="topic-card-header">
+                    <h3 th:text="${topic.title}"></h3>
+                </div>
+
+                <div class="topic-card-body">
+                    <p class="topic-description" th:text="${topic.description}"></p>
+
+                    <div class="topic-meta">
+                        <span>
+                            <i class="fas fa-book-open"></i>
+                            <span th:text="${#lists.size(topic.chapters)} + ' глав'"></span>
+                        </span>
+                    </div>
+
+                    <div class="topic-actions">
+                        <a th:href="@{/topics/{id}(id=${topic.id})}" class="btn-open">
+                            <i class="fas fa-arrow-right"></i> Открыть
+                        </a>
+                        <a th:href="@{/topics/{id}/edit(id=${topic.id})}" class="btn-edit">
+                            <i class="fas fa-edit"></i> Редактировать
+                        </a>
+                        <a th:href="@{/topics/{id}/delete(id=${topic.id})}" class="btn-delete"
+                           onclick="return confirm('Вы уверены? Тема и все её главы будут удалены.');">
+                            <i class="fas fa-trash"></i> Удалить
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(topics)}" class="no-topics">
+        <i class="fas fa-inbox"></i>
+        <h3>Нет тем</h3>
+        <p>В учебнике еще не создано ни одной темы</p>
+        <a href="/topics/new" class="add-topic-btn">
+            <i class="fas fa-plus"></i> Создать первую тему
+        </a>
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+</body>
+</html>

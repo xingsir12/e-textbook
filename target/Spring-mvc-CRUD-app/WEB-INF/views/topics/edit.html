@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Редактировать тему - Электронный учебник</title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #2c3e50;
+      --secondary-color: #3498db;
+      --warning-color: #f39c12;
+    }
+
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .navbar {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .navbar-brand {
+      font-weight: bold;
+      font-size: 1.3rem;
+    }
+
+    .form-container {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      max-width: 700px;
+      margin: 40px auto;
+    }
+
+    .form-container h1 {
+      color: var(--primary-color);
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .form-container .lead {
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      color: var(--primary-color);
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .form-control {
+      border: 1px solid #ddd;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 1rem;
+    }
+
+    .form-control:focus {
+      border-color: var(--secondary-color);
+      box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+    }
+
+    .form-text {
+      font-size: 0.85rem;
+      color: #666;
+      margin-top: 5px;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 150px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    .button-group button, .button-group a {
+      flex: 1;
+      padding: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .button-group .btn-warning {
+      background-color: var(--warning-color);
+      color: white;
+    }
+
+    .button-group .btn-warning:hover {
+      background-color: #e67e22;
+    }
+
+    .button-group .btn-secondary {
+      background-color: #e0e0e0;
+      color: #333;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .button-group .btn-secondary:hover {
+      background-color: #d0d0d0;
+    }
+
+    footer {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 20px 0;
+      text-align: center;
+      margin-top: 50px;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <i class="fas fa-book"></i> Учебник "Базы данных"
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="/">Главная</a></li>
+        <li class="nav-item"><a class="nav-link" href="/topics">Все темы</a></li>
+      </ul>
+      <form class="d-flex ms-3" action="/search" method="get">
+        <input class="form-control form-control-sm" type="search" name="query" placeholder="Поиск...">
+        <button class="btn btn-outline-light btn-sm" type="submit">
+          <i class="fas fa-search"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <div class="form-container">
+    <h1><i class="fas fa-edit"></i> Редактировать тему</h1>
+    <p class="lead">Измените информацию о теме учебника</p>
+
+    <form th:action="@{/topics/{id}(id=${topic.id})}" method="post" th:object="${topic}">
+
+      <!-- Название темы -->
+      <div class="form-group">
+        <label for="title">Название темы<span class="text-danger">*</span></label>
+        <input
+                type="text"
+                class="form-control"
+                id="title"
+                th:field="*{title}"
+                placeholder="Введите название темы"
+                required
+        >
+        <small class="form-text">Название раздела учебника</small>
+      </div>
+
+      <!-- Описание темы -->
+      <div class="form-group">
+        <label for="description">Описание темы<span class="text-danger">*</span></label>
+        <textarea
+                class="form-control"
+                id="description"
+                th:field="*{description}"
+                placeholder="Введите подробное описание темы"
+                required
+        ></textarea>
+        <small class="form-text">Краткое описание содержания темы</small>
+      </div>
+
+      <!-- Кнопки -->
+      <div class="button-group">
+        <button type="submit" class="btn-warning">
+          <i class="fas fa-save"></i> Сохранить изменения
+        </button>
+        <a href="/topics" class="btn-secondary">
+          <i class="fas fa-times"></i> Отмена
+        </a>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <p>&copy; 2025 Электронный учебник "Базы данных". Все права защищены.</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${quiz.title} + ' - Тест'">Тест</title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #2c3e50;
+      --secondary-color: #3498db;
+      --success-color: #27ae60;
+      --danger-color: #e74c3c;
+    }
+
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .navbar {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .navbar-brand {
+      font-weight: bold;
+      font-size: 1.3rem;
+    }
+
+    .quiz-header {
+      background: linear-gradient(135deg, var(--secondary-color) 0%, #2980b9 100%);
+      color: white;
+      padding: 40px 0;
+      margin-bottom: 40px;
+    }
+
+    .quiz-header h1 {
+      font-weight: bold;
+      margin-bottom: 15px;
+      font-size: 2rem;
+    }
+
+    .quiz-header p {
+      opacity: 0.95;
+      margin: 0;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      font-size: 0.95rem;
+    }
+
+    .quiz-container {
+      background: white;
+      padding: 30px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      max-width: 800px;
+      margin: 0 auto 40px;
+    }
+
+    .question-block {
+      margin-bottom: 40px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .question-block:last-child {
+      border-bottom: none;
+    }
+
+    .question-number {
+      display: inline-block;
+      background-color: var(--secondary-color);
+      color: white;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      line-height: 35px;
+      text-align: center;
+      margin-right: 15px;
+      font-weight: bold;
+    }
+
+    .question-text {
+      color: var(--primary-color);
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+    }
+
+    .answer-option {
+      margin-bottom: 15px;
+    }
+
+    .answer-option input[type="radio"],
+    .answer-option input[type="checkbox"] {
+      margin-right: 10px;
+    }
+
+    .answer-option label {
+      margin-bottom: 0;
+      cursor: pointer;
+      padding: 12px 15px;
+      background-color: #f8f9fa;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      display: block;
+      transition: all 0.2s;
+    }
+
+    .answer-option label:hover {
+      background-color: #e8f4f8;
+      border-color: var(--secondary-color);
+    }
+
+    .answer-option input[type="radio"]:checked + label,
+    .answer-option input[type="checkbox"]:checked + label {
+      background-color: #e8f4f8;
+      border-color: var(--secondary-color);
+      color: var(--secondary-color);
+      font-weight: 600;
+    }
+
+    .text-answer {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 1rem;
+    }
+
+    .text-answer:focus {
+      border-color: var(--secondary-color);
+      box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 15px;
+      margin-top: 40px;
+      justify-content: space-between;
+    }
+
+    .btn-submit {
+      background-color: var(--success-color);
+      color: white;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-submit:hover {
+      background-color: #229954;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .btn-cancel {
+      background-color: #95a5a6;
+      color: white;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel:hover {
+      background-color: #7f8c8d;
+      color: white;
+    }
+
+    .quiz-info {
+      background-color: #e8f4f8;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      border-left: 4px solid var(--secondary-color);
+    }
+
+    footer {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 20px 0;
+      text-align: center;
+      margin-top: 50px;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <i class="fas fa-book"></i> Учебник "Базы данных"
+    </a>
+  </div>
+</nav>
+
+<div class="quiz-header">
+  <div class="container">
+    <h1><i class="fas fa-tasks"></i> <span th:text="${quiz.title}"></span></h1>
+    <p th:if="${quiz.description}" th:text="${quiz.description}"></p>
+  </div>
+</div>
+
+<div class="container">
+  <div class="quiz-container">
+
+    <div class="quiz-info">
+      <i class="fas fa-info-circle"></i>
+      <strong>Информация о тесте:</strong>
+      <p style="margin: 10px 0 0 0;">
+        Всего вопросов: <span th:text="${#lists.size(questions)}"></span> |
+        Минимальный балл для прохождения: <span th:text="${quiz.passingScore}"></span>%
+      </p>
+    </div>
+
+    <form th:action="@{/quizzes/{id}/submit(id=${quiz.id})}" method="post">
+
+      <div th:each="question, stat : ${questions}" class="question-block">
+        <div class="question-text">
+          <span class="question-number" th:text="${stat.count}"></span>
+          <span th:text="${question.text}"></span>
+        </div>
+
+        <!-- Single choice -->
+        <div th:if="${question.type == 'single'}">
+          <div th:each="answer : ${question.answers}" class="answer-option">
+            <input type="radio"
+                   th:id="'answer_' + ${answer.id}"
+                   th:value="${answer.id}"
+                   th:name="'question_' + ${question.id}"
+                   required>
+            <label th:for="'answer_' + ${answer.id}" th:text="${answer.text}"></label>
+          </div>
+        </div>
+
+        <!-- Multiple choice -->
+        <div th:if="${question.type == 'multiple'}">
+          <div th:each="answer : ${question.answers}" class="answer-option">
+            <input type="checkbox"
+                   th:id="'answer_' + ${answer.id}"
+                   th:value="${answer.id}"
+                   th:name="'question_' + ${question.id}">
+            <label th:for="'answer_' + ${answer.id}" th:text="${answer.text}"></label>
+          </div>
+        </div>
+
+        <!-- Text answer -->
+        <div th:if="${question.type == 'text'}">
+          <input type="text"
+                 class="text-answer"
+                 th:name="'question_' + ${question.id}"
+                 placeholder="Введите ответ"
+                 required>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button type="submit" class="btn-submit">
+          <i class="fas fa-check"></i> Проверить ответы
+        </button>
+        <a th:href="@{/chapters/{id}(id=${quiz.chapter.id})}" class="btn-cancel">
+          <i class="fas fa-times"></i> Отменить
+        </a>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <p>&copy; 2025 Электронный учебник "Базы данных". Все права защищены.</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+</body>
+</html>

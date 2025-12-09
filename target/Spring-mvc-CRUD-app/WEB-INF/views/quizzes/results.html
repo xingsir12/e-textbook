@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Результаты теста</title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #2c3e50;
+      --secondary-color: #3498db;
+      --success-color: #27ae60;
+      --danger-color: #e74c3c;
+    }
+
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .navbar {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .navbar-brand {
+      font-weight: bold;
+      font-size: 1.3rem;
+    }
+
+    .results-header {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      color: white;
+      padding: 60px 0;
+      margin-bottom: 40px;
+      text-align: center;
+    }
+
+    .results-header h1 {
+      font-weight: bold;
+      margin-bottom: 30px;
+      font-size: 2.5rem;
+    }
+
+    .results-container {
+      background: white;
+      padding: 40px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      max-width: 800px;
+      margin: 0 auto 40px;
+    }
+
+    .result-card {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .result-score {
+      font-size: 4rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .result-passed {
+      color: var(--success-color);
+    }
+
+    .result-failed {
+      color: var(--danger-color);
+    }
+
+    .result-status {
+      font-size: 1.5rem;
+      margin-bottom: 30px;
+    }
+
+    .score-details {
+      background-color: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+    }
+
+    .score-details p {
+      margin: 10px 0;
+      font-size: 1.1rem;
+    }
+
+    .score-details strong {
+      color: var(--primary-color);
+    }
+
+    .progress-bar-custom {
+      height: 30px;
+      background-color: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      transition: width 1s ease-in-out;
+    }
+
+    .progress-fill-passed {
+      background-color: var(--success-color);
+    }
+
+    .progress-fill-failed {
+      background-color: var(--danger-color);
+    }
+
+    .question-review {
+      background-color: #f8f9fa;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border-left: 4px solid var(--secondary-color);
+    }
+
+    .question-review.correct {
+      border-left-color: var(--success-color);
+    }
+
+    .question-review.incorrect {
+      border-left-color: var(--danger-color);
+    }
+
+    .question-review h4 {
+      color: var(--primary-color);
+      margin-bottom: 10px;
+    }
+
+    .review-status {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .review-status-correct {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .review-status-incorrect {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      margin-top: 40px;
+    }
+
+    .btn-primary-custom {
+      background-color: var(--secondary-color);
+      color: white;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.2s;
+    }
+
+    .btn-primary-custom:hover {
+      background-color: #2980b9;
+      transform: translateY(-2px);
+      color: white;
+    }
+
+    .btn-secondary-custom {
+      background-color: #95a5a6;
+      color: white;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary-custom:hover {
+      background-color: #7f8c8d;
+      color: white;
+    }
+
+    footer {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 20px 0;
+      text-align: center;
+      margin-top: 50px;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <i class="fas fa-book"></i> Учебник "Базы данных"
+    </a>
+  </div>
+</nav>
+
+<div class="results-header">
+  <div class="container">
+    <h1><i class="fas fa-chart-pie"></i> Результаты тестирования</h1>
+  </div>
+</div>
+
+<div class="container">
+  <div class="results-container">
+
+    <!-- Основной результат -->
+    <div class="result-card">
+      <div th:class="'result-score ' + (${result.passed} ? 'result-passed' : 'result-failed')">
+        <span th:text="${result.percentage}"></span>%
+      </div>
+
+      <div class="result-status">
+                <span th:if="${result.passed}" style="color: var(--success-color);">
+                    <i class="fas fa-check-circle"></i> Тест пройден успешно!
+                </span>
+        <span th:if="not ${result.passed}" style="color: var(--danger-color);">
+                    <i class="fas fa-times-circle"></i> Тест не пройден
+                </span>
+      </div>
+    </div>
+
+    <!-- Детали результата -->
+    <div class="score-details">
+      <p><strong>Название теста:</strong> <span th:text="${result.quizTitle}"></span></p>
+      <p><strong>Правильных ответов:</strong> <span th:text="${result.correctAnswers}"></span> из <span th:text="${result.totalQuestions}"></span></p>
+      <p><strong>Требуемый балл для прохождения:</strong> 70%</p>
+
+      <div class="progress-bar-custom">
+        <div th:class="'progress-fill ' + (${result.passed} ? 'progress-fill-passed' : 'progress-fill-failed')"
+             th:style="'width: ' + ${result.percentage} + '%'">
+          <span th:text="${result.percentage} + '%'"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Обзор ответов -->
+    <div style="margin-top: 40px;">
+      <h3 style="color: var(--primary-color); margin-bottom: 20px;">
+        <i class="fas fa-list-check"></i> Обзор вопросов
+      </h3>
+
+      <div th:each="qr : ${result.questionResults}"
+           th:class="'question-review ' + (${qr.correct} ? 'correct' : 'incorrect')">
+
+        <div th:class="'review-status ' + (${qr.correct} ? 'review-status-correct' : 'review-status-incorrect')">
+                    <span th:if="${qr.correct}">
+                        <i class="fas fa-check"></i> Правильно
+                    </span>
+          <span th:if="not ${qr.correct}">
+                        <i class="fas fa-times"></i> Неправильно
+                    </span>
+        </div>
+
+        <h4 th:text="${qr.questionText}"></h4>
+      </div>
+    </div>
+
+    <!-- Кнопки действия -->
+    <div class="button-group">
+      <a th:href="@{/quizzes/{id}(id=${quiz.id})}" class="btn-primary-custom">
+        <i class="fas fa-redo"></i> Пройти снова
+      </a>
+      <a th:href="@{/chapters/{id}(id=${quiz.chapter.id})}" class="btn-secondary-custom">
+        <i class="fas fa-arrow-left"></i> Вернуться к главе
+      </a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <p>&copy; 2025 Электронный учебник "Базы данных". Все права защищены.</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+</body>
+</html>

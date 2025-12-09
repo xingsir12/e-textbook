@@ -467,35 +467,196 @@
       background-color: var(--secondary-color);
       transform: translateY(-3px);
     }
+
+    .user-section {
+      display: flex;
+      align-items: center;
+      margin-left: 20px;
+    }
+
+    /* Аватарка */
+    .user-avatar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      border-radius: 50px;
+      background: rgba(255,255,255,0.15);
+      color: white;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+
+    .user-avatar:hover {
+      background: rgba(255,255,255,0.25);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+    }
+
+    /* Круглый значок пользователя */
+    .user-avatar-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: white;
+      color: #3498db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .user-info .username {
+      font-weight: 600;
+      font-size: 1rem;
+      color: white;
+    }
+
+    .user-info .user-email {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      color: white;
+    }
+
+    /* Dropdown */
+    .dropdown-menu {
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      padding: 10px;
+    }
+
+    .dropdown-item {
+      padding: 10px 15px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .dropdown-item:hover {
+      background-color: rgba(52, 152, 219, 0.15);
+      color: #3498db;
+    }
+
+    .dropdown-item.logout:hover {
+      background-color: #e74c3c !important;
+      color: white;
+    }
+
+    /* Buttons (guest) */
+    .auth-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-login,
+    .btn-register {
+      padding: 8px 16px;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: 0.3s;
+    }
+
+    .btn-login {
+      background: rgba(255,255,255,0.15);
+      color: white;
+    }
+
+    .btn-login:hover {
+      background: rgba(255,255,255,0.25);
+      transform: translateY(-2px);
+    }
+
+    .btn-register {
+      background: #27ae60;
+      color: white;
+    }
+
+    .btn-register:hover {
+      background: #229954;
+      transform: translateY(-2px);
+    }
   </style>
 </head>
 <body>
 
-<!-- Навигация -->
 <nav class="navbar navbar-expand-lg navbar-dark">
-  <div class="container">
+  <div class="container-fluid">
+
+    <!-- Brand -->
     <a class="navbar-brand" href="/">
       <i class="fas fa-book-open"></i>
       <span>Учебник "Базы данных"</span>
     </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+
+    <!-- Toggler -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
       <span class="navbar-toggler-icon"></span>
     </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav ms-auto">
+
+    <!-- Navbar Content -->
+    <div class="collapse navbar-collapse" id="navbarContent">
+
+      <!-- Nav Links -->
+      <ul class="navbar-nav me-auto">
         <li class="nav-item">
-          <a class="nav-link active" href="/">Главная</a>
+          <a class="nav-link" href="/"><i class="fas fa-home"></i> Главная</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="/topics">Все темы</a>
+          <a class="nav-link" href="/topics"><i class="fas fa-layer-group"></i> Темы</a>
         </li>
       </ul>
-      <form class="d-flex ms-3" action="/search" method="get">
-        <input class="form-control form-control-sm" type="search" name="query" placeholder="Поиск..." required>
-        <button class="btn btn-outline-light btn-sm ms-2" type="submit">
+
+      <!-- Search Form -->
+      <form class="search-form d-flex" action="/search" method="get">
+        <input class="form-control" type="search" name="query" placeholder="Поиск..." required>
+        <button class="btn btn-outline-light ms-2" type="submit">
           <i class="fas fa-search"></i>
         </button>
       </form>
+
+      <!-- User Section -->
+      <div class="user-section">
+
+        <!-- Если авторизован -->
+        <div th:if="${session.userId}" class="dropdown">
+          <a href="#" class="user-avatar dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown">
+            <div class="user-avatar-circle">
+              <i class="fas fa-user"></i>
+            </div>
+            <div class="user-info">
+              <div class="username" th:text="${session.username}">Username</div>
+              <div class="user-email" th:text="${session.userEmail}">email@example.com</div>
+            </div>
+          </a>
+
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+            <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user-circle"></i> Профиль</a></li>
+            <li><a class="dropdown-item" href="/auth/profile#settings"><i class="fas fa-cog"></i> Настройки</a></li>
+            <li><a class="dropdown-item" href="/auth/profile#progress"><i class="fas fa-chart-line"></i> Статистика</a></li>
+            <li><a class="dropdown-item logout" href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Выход</a></li>
+          </ul>
+        </div>
+
+        <!-- Если НЕ авторизован -->
+        <div th:if="not ${session.userId}" class="auth-buttons">
+          <a href="/auth/login" class="btn-login">
+            <i class="fas fa-sign-in-alt"></i> Вход
+          </a>
+          <a href="/auth/register" class="btn-register">
+            <i class="fas fa-user-plus"></i> Регистрация
+          </a>
+        </div>
+
+      </div>
     </div>
   </div>
 </nav>
@@ -673,7 +834,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>&copy; 2024 Электронный учебник "Базы данных". Все права защищены. |
+      <p>&copy; 2025 Электронный учебник "Базы данных". Все права защищены. |
         <a href="#" style="color: rgba(255, 255, 255, 0.7); text-decoration: none;">Политика конфиденциальности</a> |
         <a href="#" style="color: rgba(255, 255, 255, 0.7); text-decoration: none;">Условия использования</a>
       </p>

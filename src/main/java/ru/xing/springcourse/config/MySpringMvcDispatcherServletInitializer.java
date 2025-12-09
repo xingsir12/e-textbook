@@ -24,25 +24,45 @@ public class MySpringMvcDispatcherServletInitializer extends AbstractAnnotationC
     }
 
     @Override
-    public void onStartup(ServletContext aServletContext) throws ServletException {
-        super.onStartup(aServletContext);
-        registerCharacterEncodingFilter(aServletContext);
-        registerHiddenFieldFilter(aServletContext);
+    public void onStartup(ServletContext servletContext) throws ServletException {
+        super.onStartup(servletContext);
+        registerCharacterEncodingFilter(servletContext);
+        registerHiddenFieldFilter(servletContext);
+        // Удалили registerMultipartFilter(servletContext);
     }
 
-    private void registerHiddenFieldFilter(ServletContext aContext) {
-        aContext.addFilter("hiddenHttpMethodFilter",
-                new HiddenHttpMethodFilter()).addMappingForUrlPatterns(null ,true, "/*");
+    private void registerHiddenFieldFilter(ServletContext context) {
+        context.addFilter("hiddenHttpMethodFilter",
+                        new HiddenHttpMethodFilter())
+                .addMappingForUrlPatterns(null, true, "/*");
     }
 
-    private void registerCharacterEncodingFilter(ServletContext aContext) {
-        EnumSet<DispatcherType> dispatcherTypes = EnumSet.of(DispatcherType.REQUEST, DispatcherType.FORWARD);
+    private void registerCharacterEncodingFilter(ServletContext context) {
+        EnumSet<DispatcherType> dispatcherTypes = EnumSet.of(
+                DispatcherType.REQUEST,
+                DispatcherType.FORWARD
+        );
 
         CharacterEncodingFilter characterEncodingFilter = new CharacterEncodingFilter();
         characterEncodingFilter.setEncoding("UTF-8");
         characterEncodingFilter.setForceEncoding(true);
 
-        FilterRegistration.Dynamic characterEncoding = aContext.addFilter("characterEncoding", characterEncodingFilter);
+        FilterRegistration.Dynamic characterEncoding = context.addFilter(
+                "characterEncoding",
+                characterEncodingFilter
+        );
         characterEncoding.addMappingForUrlPatterns(dispatcherTypes, true, "/*");
+    }
+
+    @Override
+    protected void customizeRegistration(ServletRegistration.Dynamic registration) {
+        registration.setMultipartConfig(
+                new MultipartConfigElement(
+                        SpringConfig.getUploadPath(),   // location на диске
+                        524288000,                      // maxFileSize (500 МБ)
+                        524288000,                      // maxRequestSize (500 МБ)
+                        1048576                         // fileSizeThreshold (1 МБ)
+                )
+        );
     }
 }

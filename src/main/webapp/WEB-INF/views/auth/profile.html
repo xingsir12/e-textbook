@@ -1,10 +1,201 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
-  <title>$Title$</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Профиль пользователя</title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #2c3e50;
+      --secondary-color: #3498db;
+      --success-color: #27ae60;
+    }
+
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .profile-header {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      color: white;
+      padding: 60px 0;
+      text-align: center;
+      margin-bottom: 40px;
+      border-radius: 0 0 20px 20px;
+    }
+
+    .profile-header .avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background-color: white;
+      color: var(--secondary-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      margin: 0 auto 20px auto;
+    }
+
+    .profile-header h1 {
+      font-size: 2rem;
+      margin-bottom: 5px;
+    }
+
+    .profile-header p {
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    .profile-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 15px 60px 15px;
+    }
+
+    .profile-card {
+      background-color: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+
+    .profile-card h3 {
+      margin-bottom: 20px;
+      color: var(--primary-color);
+    }
+
+    .profile-card .info-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .profile-card .info-item i {
+      width: 30px;
+      font-size: 1.2rem;
+      color: var(--secondary-color);
+    }
+
+    .profile-card .btn {
+      margin-top: 15px;
+    }
+
+    /* Progress Section */
+    .progress-section h3 {
+      color: var(--primary-color);
+      margin-bottom: 20px;
+    }
+
+    .progress-placeholder {
+      padding: 40px;
+      text-align: center;
+      color: #666;
+      font-style: italic;
+    }
+  </style>
 </head>
 <body>
-$END$
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/"><i class="fas fa-book-open"></i> Учебник "Базы данных"</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarContent">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="/"><i class="fas fa-home"></i> Главная</a></li>
+        <li class="nav-item"><a class="nav-link" href="/topics"><i class="fas fa-layer-group"></i> Темы</a></li>
+      </ul>
+      <form class="search-form d-flex" action="/search" method="get">
+        <input class="form-control" type="search" name="query" placeholder="Поиск..." required>
+        <button class="btn btn-outline-light ms-2" type="submit"><i class="fas fa-search"></i></button>
+      </form>
+      <div class="user-section">
+        <div th:if="${session.userId}" class="dropdown">
+          <a href="#" class="user-avatar dropdown-toggle" role="button" id="userDropdown"
+             data-bs-toggle="dropdown" aria-expanded="false">
+            <div class="user-avatar-circle"><i class="fas fa-user"></i></div>
+            <div class="user-info">
+              <div class="username" th:text="${session.username}"></div>
+              <div class="user-email" th:text="${session.userEmail}"></div>
+            </div>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+            <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user-circle"></i> Профиль</a></li>
+            <li><a class="dropdown-item" href="/auth/profile#settings"><i class="fas fa-cog"></i> Настройки</a></li>
+            <li><a class="dropdown-item" href="/auth/profile#progress"><i class="fas fa-chart-line"></i> Статистика</a></li>
+            <li><a class="dropdown-item logout" href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Выход</a></li>
+          </ul>
+        </div>
+        <div th:if="not ${session.userId}" class="auth-buttons">
+          <a href="/auth/login" class="btn-login"><i class="fas fa-sign-in-alt"></i> Вход</a>
+          <a href="/auth/register" class="btn-register"><i class="fas fa-user-plus"></i> Регистрация</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Profile Header -->
+<section class="profile-header">
+  <div class="avatar">
+    <i class="fas fa-user"></i>
+  </div>
+  <h1 th:text="${user.fullName}">Имя Фамилия</h1>
+  <p th:text="${user.email}">email@example.com</p>
+</section>
+
+<!-- Profile Info -->
+<div class="profile-container">
+  <div class="profile-card">
+    <h3>Информация о пользователе</h3>
+    <div class="info-item">
+      <i class="fas fa-user"></i>
+      <span th:text="${user.username}">username</span>
+    </div>
+    <div class="info-item">
+      <i class="fas fa-envelope"></i>
+      <span th:text="${user.email}">email@example.com</span>
+    </div>
+    <div class="info-item">
+      <i class="fas fa-calendar-alt"></i>
+      <p>Зарегистрирован: <span th:text="${#temporals.format(user.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2024</span></p>
+    </div>
+    <div class="info-item">
+      <i class="fas fa-check-circle"></i>
+      <span th:text="${user.enabled} ? 'Активен' : 'Заблокирован'">Активен</span>
+    </div>
+
+    <a href="/auth/profile#settings" class="btn btn-secondary">
+      <i class="fas fa-cog"></i> Редактировать профиль
+    </a>
+    <a href="/auth/logout" class="btn btn-danger ms-2">
+      <i class="fas fa-sign-out-alt"></i> Выйти
+    </a>
+  </div>
+
+  <!-- Progress Section -->
+  <div class="profile-card progress-section">
+    <h3>Ваш прогресс</h3>
+    <div class="progress-placeholder">
+      Здесь будет отображаться ваша статистика по пройденным темам и тестам.
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
 </body>
 </html>

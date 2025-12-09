@@ -1,10 +1,366 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${topic.title} + ' - Электронный учебник'">Тема</title>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .topic-header {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #2980b9 100%);
+            color: white;
+            padding: 50px 0;
+            margin-bottom: 40px;
+        }
+
+        .topic-header h1 {
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+        }
+
+        .topic-header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        .topic-header .header-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .topic-header .btn {
+            background-color: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-block;
+        }
+
+        .topic-header .btn:hover {
+            background-color: white;
+            color: var(--secondary-color);
+        }
+
+        .breadcrumb {
+            background-color: transparent;
+            padding: 0;
+        }
+
+        .breadcrumb-item a {
+            color: var(--secondary-color);
+            text-decoration: none;
+        }
+
+        .breadcrumb-item.active {
+            color: #666;
+        }
+
+        .chapters-section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .chapters-section h2 {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chapter-item {
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--secondary-color);
+            transition: all 0.2s;
+        }
+
+        .chapter-item:hover {
+            background-color: #e8f4f8;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transform: translateX(5px);
+        }
+
+        .chapter-item h3 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .chapter-item h3 a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        .chapter-item h3 a:hover {
+            color: var(--secondary-color);
+        }
+
+        .chapter-number {
+            display: inline-block;
+            background-color: var(--secondary-color);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            line-height: 35px;
+            text-align: center;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .chapter-summary {
+            color: #666;
+            line-height: 1.6;
+            margin: 10px 0;
+        }
+
+        .chapter-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .chapter-actions a {
+            font-size: 0.85rem;
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-read {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-read:hover {
+            background-color: #2980b9;
+            color: white;
+        }
+
+        .btn-edit {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background-color: #e67e22;
+            color: white;
+        }
+
+        .btn-delete {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background-color: #c0392b;
+            color: white;
+        }
+
+        .no-chapters {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .no-chapters i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .no-chapters h4 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .add-chapter-btn {
+            display: inline-block;
+            background-color: var(--success-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-top: 15px;
+        }
+
+        .add-chapter-btn:hover {
+            background-color: #229954;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .add-chapter-block {
+            text-align: center;
+            padding: 30px;
+            background-color: #e8f8f5;
+            border: 2px dashed var(--success-color);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .add-chapter-block p {
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            margin-top: 50px;
+        }
+    </style>
 </head>
 <body>
-$END$
+
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="fas fa-book"></i> Учебник "Базы данных"
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="/">Главная</a></li>
+                <li class="nav-item"><a class="nav-link" href="/topics">Все темы</a></li>
+            </ul>
+            <form class="d-flex ms-3" action="/search" method="get">
+                <input class="form-control form-control-sm" type="search" name="query" placeholder="Поиск...">
+                <button class="btn btn-outline-light btn-sm" type="submit">
+                    <i class="fas fa-search"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="topic-header">
+    <div class="container">
+        <nav aria-label="breadcrumb" style="margin-bottom: 15px;">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item active" th:text="${topic.title}"></li>
+            </ol>
+        </nav>
+
+        <h1 th:text="${topic.title}"></h1>
+        <p th:text="${topic.description}"></p>
+
+        <div class="header-actions">
+            <a th:href="@{/chapters/new(topicId=${topic.id})}" class="btn">
+                <i class="fas fa-plus"></i> Добавить главу
+            </a>
+            <a href="/topics" class="btn">
+                <i class="fas fa-arrow-left"></i> Вернуться
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="chapters-section">
+        <h2>
+            <i class="fas fa-book-open"></i>
+            Главы
+            <span class="badge bg-secondary" th:text="${#lists.size(chapters)}"></span>
+        </h2>
+
+        <!-- Добавить главу (быстрый способ) -->
+        <div th:if="${#lists.isEmpty(chapters)}" class="add-chapter-block">
+            <p>В этой теме ещё нет глав</p>
+            <a th:href="@{/chapters/new(topicId=${topic.id})}" class="add-chapter-btn">
+                <i class="fas fa-plus"></i> Создать первую главу
+            </a>
+        </div>
+
+        <!-- Список глав -->
+        <div th:if="${not #lists.isEmpty(chapters)}">
+            <div th:each="chapter : ${chapters}" class="chapter-item">
+                <h3>
+                    <span class="chapter-number" th:text="${chapter.orderIndex}"></span>
+                    <a th:href="@{/chapters/{id}(id=${chapter.id})}" th:text="${chapter.title}"></a>
+                </h3>
+
+                <p class="chapter-summary" th:if="${chapter.summary}" th:text="${chapter.summary}"></p>
+
+                <div class="chapter-actions">
+                    <a th:href="@{/chapters/{id}(id=${chapter.id})}" class="btn-read">
+                        <i class="fas fa-book-open"></i> Читать
+                    </a>
+                    <a th:href="@{/chapters/{id}/edit(id=${chapter.id})}" class="btn-edit">
+                        <i class="fas fa-edit"></i> Редактировать
+                    </a>
+                    <a th:href="@{/chapters/{id}/delete(id=${chapter.id})}" class="btn-delete"
+                       onclick="return confirm('Вы уверены? Глава и весь её контент будут удалены.');">
+                        <i class="fas fa-trash"></i> Удалить
+                    </a>
+                </div>
+            </div>
+
+            <div class="add-chapter-block" style="margin-top: 30px;">
+                <a th:href="@{/chapters/new(topicId=${topic.id})}" class="add-chapter-btn">
+                    <i class="fas fa-plus"></i> Добавить новую главу
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <p>&copy; 2025 Электронный учебник "Базы данных". Все права защищены.</p>
+    </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
 </body>
 </html>
