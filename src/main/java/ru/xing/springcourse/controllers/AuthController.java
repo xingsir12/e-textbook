@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import ru.xing.springcourse.models.User;
+import ru.xing.springcourse.repositories.UserRepository;
 import ru.xing.springcourse.services.UserService;
 
 import java.util.Optional;
@@ -18,10 +19,12 @@ import java.util.Optional;
 public class AuthController {
 
     private final UserService userService;
+    private final UserRepository userRepository;
 
     @Autowired
-    public AuthController(UserService userService) {
+    public AuthController(UserService userService, UserRepository userRepository) {
         this.userService = userService;
+        this.userRepository = userRepository;
     }
 
     @GetMapping("/register")
@@ -65,12 +68,14 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public String login(@RequestParam("username") String username,
+    public String login(@RequestParam("username") String usernameOrEmail,  // Поменял имя параметра
                         @RequestParam("password") String password,
                         HttpSession session,
                         Model model) {
 
-        Optional<User> userOptional = userService.findByUsername(username);
+        // Ищем пользователя по username ИЛИ email
+        Optional<User> userOptional = userRepository.findByUsername(usernameOrEmail)
+                .or(() -> userRepository.findByEmail(usernameOrEmail));
 
         if (userOptional.isEmpty()) {
             model.addAttribute("error", "Пользователь не найден");

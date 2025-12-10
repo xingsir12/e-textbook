@@ -22,6 +22,9 @@ public class User {
     @Column(name = "full_name")
     private String fullName;
 
+    @Column(name = "role")
+    private Role role;
+
     @Column(name = "enabled")
     private boolean enabled = true;
 
@@ -86,5 +89,13 @@ public class User {
 
     public void setCreatedAt(java.time.LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
     }
 }

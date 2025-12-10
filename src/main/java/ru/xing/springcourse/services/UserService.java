@@ -7,6 +7,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.xing.springcourse.models.Role;
 import ru.xing.springcourse.models.User;
 import ru.xing.springcourse.repositories.UserRepository;
 
@@ -45,6 +46,7 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(password));
         user.setFullName(fullName);
         user.setEnabled(true);
+        user.setRole(Role.USER);
 
         userRepository.save(user);
     }
