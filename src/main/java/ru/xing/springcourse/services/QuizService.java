@@ -28,19 +28,31 @@ public class QuizService {
         return quizRepository.findById(id).orElse(null);
     }
 
-    public List<Quiz> findByChapterId(int chapterId) {
-        return quizRepository.findByChapterId(chapterId);
+    public List<Quiz> findByTopicId(int topicId) {
+        return quizRepository.findByTopicId(topicId);
     }
 
     public List<Question> getQuestionsByQuizId(int quizId) {
         return questionRepository.findByQuizIdOrderByOrderIndex(quizId);
     }
 
+    @Transactional
+    public Quiz save(Quiz quiz) {
+        return quizRepository.save(quiz);
+    }
+
+    @Transactional
+    public void saveQuestion(Question question) {
+        questionRepository.save(question);
+    }
+
+    @Transactional
+    public void delete(int id) {
+        quizRepository.deleteById(id);
+    }
+
     /**
      * Проверяет ответы пользователя и возвращает результаты
-     * @param quiz - тест
-     * @param userAnswers - Map<question_id, answer_id> или Map<question_id, text>
-     * @return QuizResult объект с результатами
      */
     public QuizResult checkAnswers(Quiz quiz, Map<String, String> userAnswers) {
         QuizResult result = new QuizResult();
@@ -54,24 +66,39 @@ public class QuizService {
         for (Question question : questions) {
             String userAnswer = userAnswers.get("question_" + question.getId());
 
-            if (userAnswer == null) {
+            if (userAnswer == null || userAnswer.trim().isEmpty()) {
+                result.addQuestionResult(new QuestionResult(
+                        question.getId(),
+                        question.getText(),
+                        false,
+                        "Не отвечено"
+                ));
                 continue;
             }
 
             boolean isCorrect = false;
+            String userAnswerText = "";
 
             // Для single/multiple choice
             if ("single".equals(question.getType()) || "multiple".equals(question.getType())) {
-                int answerId = Integer.parseInt(userAnswer);
-                for (var answer : question.getAnswers()) {
-                    if (answer.getId() == answerId && answer.isCorrect()) {
-                        isCorrect = true;
-                        break;
+                try {
+                    int answerId = Integer.parseInt(userAnswer);
+                    for (var answer : question.getAnswers()) {
+                        if (answer.getId() == answerId) {
+                            userAnswerText = answer.getText();
+                            if (answer.isCorrect()) {
+                                isCorrect = true;
+                            }
+                            break;
+                        }
                     }
+                } catch (NumberFormatException e) {
+                    userAnswerText = "Некорректный ответ";
                 }
             }
             // Для текстовых ответов
             else if ("text".equals(question.getType())) {
+                userAnswerText = userAnswer.trim();
                 for (var answer : question.getAnswers()) {
                     if (answer.getText().equalsIgnoreCase(userAnswer.trim()) && answer.isCorrect()) {
                         isCorrect = true;
@@ -87,29 +114,26 @@ public class QuizService {
             result.addQuestionResult(new QuestionResult(
                     question.getId(),
                     question.getText(),
-                    isCorrect
+                    isCorrect,
+                    userAnswerText
             ));
         }
 
         result.setCorrectAnswers(correctAnswers);
         result.setTotalQuestions(totalQuestions);
-        result.setPercentage((int) ((double) correctAnswers / totalQuestions * 100));
+
+        if (totalQuestions > 0) {
+            result.setPercentage((int) ((double) correctAnswers / totalQuestions * 100));
+        } else {
+            result.setPercentage(0);
+        }
+
         result.setPassed(result.getPercentage() >= quiz.getPassingScore());
 
         return result;
     }
 
-    @Transactional
-    public void save(Quiz quiz) {
-        quizRepository.save(quiz);
-    }
-
-    @Transactional
-    public void delete(int id) {
-        quizRepository.deleteById(id);
-    }
-
-    // Вспомогательный класс для результатов
+    // Вспомогательные классы
     public static class QuizResult {
         private int quizId;
         private String quizTitle;
@@ -119,7 +143,6 @@ public class QuizService {
         private boolean passed;
         private List<QuestionResult> questionResults = new java.util.ArrayList<>();
 
-        // Getters and Setters
         public int getQuizId() { return quizId; }
         public void setQuizId(int quizId) { this.quizId = quizId; }
 
@@ -146,15 +169,18 @@ public class QuizService {
         private int questionId;
         private String questionText;
         private boolean correct;
+        private String userAnswer;
 
-        public QuestionResult(int questionId, String questionText, boolean correct) {
+        public QuestionResult(int questionId, String questionText, boolean correct, String userAnswer) {
             this.questionId = questionId;
             this.questionText = questionText;
             this.correct = correct;
+            this.userAnswer = userAnswer;
         }
 
         public int getQuestionId() { return questionId; }
         public String getQuestionText() { return questionText; }
         public boolean isCorrect() { return correct; }
+        public String getUserAnswer() { return userAnswer; }
     }
 }

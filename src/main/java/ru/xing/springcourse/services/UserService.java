@@ -1,5 +1,6 @@
 package ru.xing.springcourse.services;
 
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -11,6 +12,7 @@ import ru.xing.springcourse.models.Role;
 import ru.xing.springcourse.models.User;
 import ru.xing.springcourse.repositories.UserRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -57,5 +59,35 @@ public class UserService {
 
     public User findOne(int id) {
         return userRepository.findById(id).orElse(null);
+    }
+
+    @Transactional
+    public void deleteUser(int userId) {
+        userRepository.deleteById(userId);
+    }
+
+    @PostConstruct
+    public void initDefaultUsers() {
+        if (!userRepository.existsByUsername("admin")) {
+            User admin = new User();
+            admin.setUsername("admin");
+            admin.setEmail("admin@example.com");
+            admin.setPassword(passwordEncoder.encode("admin123"));
+            admin.setFullName("Administrator");
+            admin.setRole(Role.ADMIN);
+            admin.setEnabled(true);
+            userRepository.save(admin);
+        }
+
+        if (!userRepository.existsByUsername("superadmin")) {
+            User superAdmin = new User();
+            superAdmin.setUsername("superadmin");
+            superAdmin.setEmail("superadmin@example.com");
+            superAdmin.setPassword(passwordEncoder.encode("superadmin123"));
+            superAdmin.setFullName("Super Administrator");
+            superAdmin.setRole(Role.SUPERADMIN);
+            superAdmin.setEnabled(true);
+            userRepository.save(superAdmin);
+        }
     }
 }

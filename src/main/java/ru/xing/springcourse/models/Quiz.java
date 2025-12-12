@@ -1,6 +1,8 @@
 package ru.xing.springcourse.models;
 
 import jakarta.persistence.*;
+
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -11,9 +13,9 @@ public class Quiz {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    @ManyToOne
-    @JoinColumn(name = "chapter_id", referencedColumnName = "id")
-    private Chapter chapter;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "topic_id", nullable = false)
+    private Topic topic;  // Только тема, без главы
 
     @Column(name = "title")
     private String title;
@@ -25,7 +27,8 @@ public class Quiz {
     private int passingScore = 70; // Минимальный процент для прохождения
 
     @OneToMany(mappedBy = "quiz", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-    private List<Question> questions;
+    @OrderBy("orderIndex ASC")
+    private List<Question> questions = new ArrayList<>();
 
     public Quiz() {}
 
@@ -35,14 +38,6 @@ public class Quiz {
 
     public void setId(int id) {
         this.id = id;
-    }
-
-    public Chapter getChapter() {
-        return chapter;
-    }
-
-    public void setChapter(Chapter chapter) {
-        this.chapter = chapter;
     }
 
     public String getTitle() {
@@ -75,5 +70,13 @@ public class Quiz {
 
     public void setQuestions(List<Question> questions) {
         this.questions = questions;
+    }
+
+    public Topic getTopic() {
+        return topic;
+    }
+
+    public void setTopic(Topic topic) {
+        this.topic = topic;
     }
 }

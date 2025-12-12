@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Создать итоговый тест</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+<div class="container mt-5">
+  <h1><i class="fas fa-clipboard-check"></i> Создать итоговый тест</h1>
+  <p class="text-muted">Тема: <strong th:text="${topic.title}"></strong></p>
+
+  <!-- В файле new.html -->
+  <form th:action="@{/quizzes/create}" method="post">
+    <input type="hidden" name="topicId" th:value="${topic.id}">
+
+    <div class="mb-3">
+      <label class="form-label">Название теста</label>
+      <input type="text" name="title" class="form-control" required
+             placeholder="Итоговый тест по теме">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Описание</label>
+      <textarea name="description" class="form-control" rows="3"
+                placeholder="Краткое описание теста"></textarea>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Проходной балл (%)</label>
+      <input type="number" name="passingScore" class="form-control"
+             value="70" min="0" max="100" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      <i class="fas fa-arrow-right"></i> Создать и добавить вопросы
+    </button>
+  </form>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

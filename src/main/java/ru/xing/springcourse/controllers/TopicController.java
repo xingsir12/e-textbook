@@ -6,8 +6,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import ru.xing.springcourse.models.Chapter;
+import ru.xing.springcourse.models.Quiz;
 import ru.xing.springcourse.models.Topic;
 import ru.xing.springcourse.services.ChapterService;
+import ru.xing.springcourse.services.QuizService;
 import ru.xing.springcourse.services.TopicService;
 
 import java.util.Comparator;
@@ -19,11 +21,13 @@ public class TopicController {
 
     private final TopicService topicService;
     private final ChapterService chapterService;
+    private final QuizService quizService;
 
     @Autowired
-    public TopicController(TopicService topicService, ChapterService chapterService) {
+    public TopicController(TopicService topicService, ChapterService chapterService, QuizService quizService) {
         this.topicService = topicService;
         this.chapterService = chapterService;
+        this.quizService = quizService;
     }
 
     @GetMapping()
@@ -40,8 +44,23 @@ public class TopicController {
         Topic topic = topicService.findOne(id);
         List<Chapter> chapters = chapterService.findByTopic(id);
 
+        // Получаем итоговый тест для темы (если есть)
+        List<Quiz> quizzes = quizService.findByTopicId(id);
+
+        System.out.println("=== ДЕБАГ ТЕМА " + id + " ===");
+        System.out.println("Найдено тестов: " + (quizzes != null ? quizzes.size() : 0));
+        if (quizzes != null && !quizzes.isEmpty()) {
+            for (Quiz quiz : quizzes) {
+                System.out.println("Тест ID: " + quiz.getId() +
+                        ", Название: " + quiz.getTitle() +
+                        ", Тема ID: " + (quiz.getTopic() != null ? quiz.getTopic().getId() : "null"));
+            }
+        }
+        System.out.println("=== КОНЕЦ ДЕБАГ ===");
+
         model.addAttribute("topic", topic);
         model.addAttribute("chapters", chapters);
+        model.addAttribute("quizzes", quizzes);
         return "topics/show";
     }
 

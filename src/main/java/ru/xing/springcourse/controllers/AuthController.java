@@ -1,17 +1,23 @@
 package ru.xing.springcourse.controllers;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import ru.xing.springcourse.models.QuizResult;
+import ru.xing.springcourse.models.StudentProgress;
 import ru.xing.springcourse.models.User;
 import ru.xing.springcourse.repositories.UserRepository;
+import ru.xing.springcourse.services.QuizResultService;
+import ru.xing.springcourse.services.StudentProgressService;
 import ru.xing.springcourse.services.UserService;
 
+import java.util.List;
 import java.util.Optional;
 
 @Controller
@@ -20,11 +26,15 @@ public class AuthController {
 
     private final UserService userService;
     private final UserRepository userRepository;
+    private final StudentProgressService studentProgressService;
+    private final QuizResultService quizResultService;
 
     @Autowired
-    public AuthController(UserService userService, UserRepository userRepository) {
+    public AuthController(UserService userService, UserRepository userRepository, StudentProgressService studentProgressService, QuizResultService quizResultService) {
         this.userService = userService;
         this.userRepository = userRepository;
+        this.studentProgressService = studentProgressService;
+        this.quizResultService = quizResultService;
     }
 
     @GetMapping("/register")
@@ -94,12 +104,15 @@ public class AuthController {
             return "auth/login";
         }
 
+
         // Сохраняем пользователя в сессию
         session.setAttribute("userId", user.getId());
         session.setAttribute("username", user.getUsername());
         session.setAttribute("userEmail", user.getEmail());
+        session.setAttribute("userRole", user.getRole().name());
+        session.setAttribute("userFullName", user.getFullName());
 
-        return "redirect:/";
+        return "redirect:/topics";
     }
 
     @GetMapping("/logout")
@@ -111,9 +124,14 @@ public class AuthController {
     @GetMapping("/profile")
     public String profile(HttpSession session, Model model) {
         Integer userId = (Integer) session.getAttribute("userId");
-
         if (userId == null) {
             return "redirect:/auth/login";
+        }
+
+        // Проверяем, не учитель ли это
+        String userRole = (String) session.getAttribute("userRole");
+        if ("ADMIN".equals(userRole) || "SUPERADMIN".equals(userRole) || "TEACHER".equals(userRole)) {
+            return "redirect:/teacher/students";
         }
 
         User user = userService.findOne(userId);
@@ -121,7 +139,32 @@ public class AuthController {
             return "redirect:/auth/login";
         }
 
+        // Получаем результаты тестов пользователя
+        List<QuizResult> quizResults = quizResultService.getUserQuizResults(userId);
+
         model.addAttribute("user", user);
+        model.addAttribute("quizResults", quizResults);
+
         return "auth/profile";
+    }
+
+    @PostMapping("/quiz-result/{id}/delete")
+    public String deleteQuizResult(@PathVariable("id") Integer resultId,
+                                   HttpSession session,
+                                   RedirectAttributes redirectAttributes) {
+
+        Integer userId = (Integer) session.getAttribute("userId");
+        if (userId == null) {
+            return "redirect:/auth/login";
+        }
+
+        try {
+            quizResultService.deleteQuizResult(resultId, userId);
+            redirectAttributes.addFlashAttribute("success", "Результат теста удален");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Ошибка при удалении результата");
+        }
+
+        return "redirect:/auth/profile";
     }
 }

@@ -22,6 +22,7 @@ public class User {
     @Column(name = "full_name")
     private String fullName;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "role")
     private Role role;
 

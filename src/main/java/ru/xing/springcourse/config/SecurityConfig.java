@@ -26,30 +26,58 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-                .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/register", "/css/**", "/js/**", "/images/**")
-                        .permitAll()
+                        // Публичный доступ
+                        .requestMatchers("/", "/login", "/register", "/css/**", "/js/**", "/images/**").permitAll()
+                        .requestMatchers("/webjars/**").permitAll()
 
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/superadmin/**").hasRole("SUPERADMIN")
+                        // Доступ для учеников (USER) - чтение материалов и прохождение тестов
+                        .requestMatchers("/topics", "/topics/{id}", "/chapters/{id}").hasAnyRole("USER", "ADMIN", "SUPER_ADMIN")
+                        .requestMatchers("/quizzes/{id}/start", "/quizzes/{id}/submit", "/quizzes/result/{id}").hasAnyRole("USER", "ADMIN", "SUPER_ADMIN")
+                        .requestMatchers("/progress/my").hasAnyRole("USER", "ADMIN", "SUPER_ADMIN")
+                        .requestMatchers("/progress/leaderboard").hasAnyRole("USER", "ADMIN", "SUPER_ADMIN")
 
+                        // Доступ для учителей (ADMIN) - создание и редактирование контента
+                        .requestMatchers("/topics/new", "/topics/*/edit", "/topics/*/delete").hasAnyRole("ADMIN", "SUPER_ADMIN")
+                        .requestMatchers("/chapters/new", "/chapters/*/edit", "/chapters/*/delete").hasAnyRole("ADMIN", "SUPER_ADMIN")
+                        .requestMatchers("/quizzes/new", "/quizzes/*/edit", "/quizzes/*/delete").hasAnyRole("ADMIN", "SUPER_ADMIN")
+                        .requestMatchers("/content-blocks/**", "/media/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
+                        .requestMatchers("/teacher/**").hasAnyRole("ADMIN", "SUPERADMIN")
+
+                        // Доступ только для директора (SUPER_ADMIN) - управление пользователями
+                        .requestMatchers("/users/**", "/admin/**").hasRole("SUPER_ADMIN")
+
+                        // Все остальные запросы требуют авторизации
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
-                        .defaultSuccessUrl("/topics", true)
+                        .successHandler((request, response, authentication) -> {
+                            // Перенаправление в зависимости от роли
+                            String role = authentication.getAuthorities().iterator().next().getAuthority();
+                            if (role.equals("ROLE_SUPER_ADMIN")) {
+                                response.sendRedirect("/admin/dashboard");
+                            } else if (role.equals("ROLE_ADMIN")) {
+                                response.sendRedirect("/topics");
+                            } else {
+                                response.sendRedirect("/topics");
+                            }
+                        })
                         .failureUrl("/login?error=true")
                         .permitAll()
                 )
                 .logout(logout -> logout
                         .logoutUrl("/logout")
-                        .logoutSuccessUrl("/")
+                        .logoutSuccessUrl("/?logout=true")
                         .permitAll()
-                );
+                )
+                .exceptionHandling(exception -> exception
+                        .accessDeniedPage("/access-denied")
+                )
+                .csrf(csrf -> csrf.disable()); // Временно отключаем CSRF
 
         return http.build();
     }

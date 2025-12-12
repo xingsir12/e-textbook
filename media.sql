@@ -49,6 +49,7 @@ CREATE TABLE users (
                        email VARCHAR(100) UNIQUE NOT NULL,
                        password VARCHAR(255) NOT NULL,
                        full_name VARCHAR(150),
+                        role VARCHAR(50),
                        enabled BOOLEAN DEFAULT true,
                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -70,6 +71,8 @@ CREATE TABLE quiz (
                       CONSTRAINT fk_quiz_chapter FOREIGN KEY (chapter_id)
                           REFERENCES chapter(id) ON DELETE CASCADE
 );
+
+ALTER TABLE quiz ADD COLUMN topic_id INT REFERENCES topic(id) ON DELETE CASCADE;
 
 -- Индекс для quiz
 CREATE INDEX idx_quiz_chapter_id ON quiz(chapter_id);
@@ -105,6 +108,36 @@ CREATE TABLE answer (
                         CONSTRAINT fk_answer_question FOREIGN KEY (question_id)
                             REFERENCES question(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS student_answer_files (
+                                                    id SERIAL PRIMARY KEY,
+                                                    user_id INTEGER NOT NULL,
+                                                    chapter_id INTEGER NOT NULL,
+                                                    original_filename VARCHAR(255) NOT NULL,
+                                                    stored_filename VARCHAR(255) NOT NULL,
+                                                    file_path TEXT NOT NULL,
+                                                    file_size BIGINT,
+                                                    mime_type VARCHAR(100),
+                                                    description TEXT,
+                                                    status VARCHAR(50) DEFAULT 'PENDING',
+                                                    teacher_comment TEXT,
+                                                    teacher_mark INTEGER,
+                                                    checked_by INTEGER,
+                                                    checked_at TIMESTAMP,
+                                                    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+                                                    CONSTRAINT fk_student_file_user FOREIGN KEY (user_id)
+                                                        REFERENCES users(id) ON DELETE CASCADE,
+                                                    CONSTRAINT fk_student_file_chapter FOREIGN KEY (chapter_id)
+                                                        REFERENCES chapter(id) ON DELETE CASCADE,
+                                                    CONSTRAINT fk_student_file_checked_by FOREIGN KEY (checked_by)
+                                                        REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- Создайте индекс для быстрого поиска
+CREATE INDEX idx_student_files_user ON student_answer_files(user_id);
+CREATE INDEX idx_student_files_chapter ON student_answer_files(chapter_id);
+CREATE INDEX idx_student_files_status ON student_answer_files(status);
 
 -- Индексы для answer
 CREATE INDEX idx_answer_question_id ON answer(question_id);
@@ -153,6 +186,40 @@ CREATE TABLE user_settings (
 -- Индекс для user_settings
 CREATE INDEX idx_user_settings_user_id ON user_settings(user_id);
 
+CREATE TABLE student_progress (
+                                  id SERIAL PRIMARY KEY,
+                                  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                                  chapter_id INT NOT NULL REFERENCES chapter(id) ON DELETE CASCADE,
+                                  status VARCHAR(50) NOT NULL DEFAULT 'NOT_STARTED',
+                                  teacher_mark BOOLEAN,
+                                  checked_by INT REFERENCES users(id),
+                                  teacher_comment TEXT,
+                                  started_at TIMESTAMP,
+                                  completed_at TIMESTAMP,
+                                  checked_at TIMESTAMP,
+                                  UNIQUE(user_id, chapter_id)
+);
+
+CREATE TABLE quiz_results (
+                              id SERIAL PRIMARY KEY,
+                              user_id INTEGER NOT NULL,
+                              quiz_id INTEGER NOT NULL,
+                              score_percentage INTEGER NOT NULL,
+                              correct_answers INTEGER NOT NULL,
+                              total_questions INTEGER NOT NULL,
+                              passed BOOLEAN NOT NULL,
+                              completed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                              attempt_number INTEGER DEFAULT 1,
+                              deleted BOOLEAN DEFAULT FALSE,
+
+                              CONSTRAINT fk_quiz_result_user FOREIGN KEY (user_id)
+                                  REFERENCES users(id) ON DELETE CASCADE,
+                              CONSTRAINT fk_quiz_result_quiz FOREIGN KEY (quiz_id)
+                                  REFERENCES quiz(id) ON DELETE CASCADE
+);
+
+-- Индекс для быстрого поиска по пользователю
+CREATE INDEX idx_quiz_results_user ON quiz_results(user_id) WHERE NOT deleted;
 -- ============================================
 -- ПРИМЕРЫ ДАННЫХ ДЛЯ ТЕСТИРОВАНИЯ
 -- ============================================
@@ -352,3 +419,29 @@ COMMENT ON COLUMN answer.is_correct IS 'Является ли ответ пра�
 
 COMMENT ON COLUMN user_progress.percentage IS 'Процент правильных ответов';
 COMMENT ON COLUMN user_progress.passed IS 'Пройден ли тест';
+
+-- Вставка пользователя с ролью ADMIN
+-- Пароль: admin123 (BCrypt хеш)
+INSERT INTO users (username, email, password, full_name, role, enabled, created_at)
+VALUES (
+           'admin',
+           'admin@example.com',
+           '$2a$10$xLGfYvH6d.NqV9xPQJ9ZPeSrU6F7j5cAWLlGkZl1jF9v9pJBFR3Ma',
+           'Administrator',
+           'ADMIN',
+           true,
+           CURRENT_TIMESTAMP
+       );
+
+-- Вставка пользователя с ролью SUPERADMIN
+-- Пароль: superadmin123 (BCrypt хеш)
+INSERT INTO users (username, email, password, full_name, role, enabled, created_at)
+VALUES (
+           'superadmin',
+           'superadmin@example.com',
+           '$2a$10$N9qo8uLOickgx2ZMRZoMye.L4J6zVTJHcG.1F.JJQjT8E7fKHN8R2',
+           'Super Administrator',
+           'SUPERADMIN',
+           true,
+           CURRENT_TIMESTAMP
+       );

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Редактор теста</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    .question-card {
+      border: 2px solid #3498db;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .answer-item {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .correct-answer {
+      background: #d4edda;
+      border-left: 4px solid #28a745;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container mt-5">
+  <h1><i class="fas fa-edit"></i> Редактор теста</h1>
+  <p><strong th:text="${quiz.title}"></strong></p>
+
+  <div class="alert alert-info">
+    <i class="fas fa-info-circle"></i> Добавляйте вопросы и варианты ответов. Отметьте правильные ответы.
+  </div>
+
+  <!-- Список существующих вопросов -->
+  <div th:if="${!quiz.questions.isEmpty()}">
+    <h3>Вопросы:</h3>
+    <div th:each="question, qStat : ${quiz.questions}" class="question-card">
+      <h5>Вопрос <span th:text="${qStat.count}"></span></h5>
+      <p th:text="${question.text}"></p>
+
+      <div th:each="answer : ${question.answers}"
+           th:class="${answer.correct} ? 'answer-item correct-answer' : 'answer-item'">
+        <span th:text="${answer.text}"></span>
+        <span th:if="${answer.correct}" class="badge bg-success">Правильный</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Форма добавления вопроса -->
+  <div class="card mt-4">
+    <div class="card-header bg-primary text-white">
+      <h4><i class="fas fa-plus"></i> Добавить вопрос</h4>
+    </div>
+    <div class="card-body">
+      <form th:action="@{/quizzes/{id}/add-question(id=${quiz.id})}" method="post">
+        <div class="mb-3">
+          <label class="form-label">Текст вопроса</label>
+          <textarea name="text" class="form-control" rows="2" required></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Тип вопроса</label>
+          <select name="type" class="form-select" required>
+            <option value="single">Один правильный ответ</option>
+            <option value="multiple">Несколько правильных ответов</option>
+            <option value="text">Текстовый ответ</option>
+          </select>
+        </div>
+
+        <div id="answersContainer">
+          <label class="form-label">Варианты ответов</label>
+          <div class="answer-input mb-2">
+            <div class="input-group">
+              <input type="text" name="answerText[]" class="form-control" placeholder="Вариант ответа" required>
+              <div class="input-group-text">
+                <input type="checkbox" name="answerCorrect[]" value="0"> Правильный
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-sm btn-secondary" onclick="addAnswer()">
+          <i class="fas fa-plus"></i> Добавить вариант
+        </button>
+
+        <hr>
+
+        <button type="submit" class="btn btn-success">
+          <i class="fas fa-check"></i> Добавить вопрос
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="mt-4">
+    <a th:href="@{/topics/{id}(id=${quiz.topic.id})}" class="btn btn-primary">
+      <i class="fas fa-arrow-left"></i> Вернуться к теме
+    </a>
+  </div>
+
+  <!-- Кнопки действий -->
+  <div class="mt-5 mb-5 text-center">
+    <div class="alert alert-success">
+      <i class="fas fa-check-circle"></i> Все изменения сохраняются автоматически!
+    </div>
+
+    <a th:href="@{/topics/{id}(id=${quiz.topic.id})}" class="btn btn-success btn-lg">
+      <i class="fas fa-check"></i> Завершить редактирование
+    </a>
+
+    <a th:href="@{/quizzes/{id}(id=${quiz.id})}" class="btn btn-info btn-lg ms-2">
+      <i class="fas fa-eye"></i> Предпросмотр
+    </a>
+
+    <a th:href="@{/quizzes/{id}/delete(id=${quiz.id})}"
+       class="btn btn-danger btn-lg ms-2"
+       onclick="return confirm('Удалить весь тест? Все вопросы будут потеряны!');">
+      <i class="fas fa-trash"></i> Удалить тест
+    </a>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+  let answerIndex = 1;
+
+  function addAnswer() {
+    const container = document.getElementById('answersContainer');
+    const newAnswer = document.createElement('div');
+    newAnswer.className = 'answer-input mb-2';
+    newAnswer.innerHTML = `
+        <div class="input-group">
+            <input type="text" name="answerText[]" class="form-control" placeholder="Вариант ответа" required>
+            <div class="input-group-text">
+                <input type="checkbox" name="answerCorrect[]" value="${answerIndex}"> Правильный
+            </div>
+            <button type="button" class="btn btn-danger" onclick="this.closest('.answer-input').remove()">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    `;
+    container.appendChild(newAnswer);
+    answerIndex++;
+  }
+</script>
+</body>
+</html>

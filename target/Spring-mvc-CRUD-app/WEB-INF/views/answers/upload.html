@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Загрузка ответов</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h4>Загрузка файла с ответами</h4>
+        </div>
+        <div class="card-body">
+          <form th:action="@{/answers/upload/{chapterId}(chapterId=${chapterId})}"
+                method="post"
+                enctype="multipart/form-data">
+
+            <div class="mb-3">
+              <label for="file" class="form-label">Выберите файл:</label>
+              <input type="file" class="form-control" id="file" name="file" required>
+              <div class="form-text">
+                Разрешены: PDF, DOC, DOCX, TXT, ZIP, RAR, изображения. Макс. размер: 10MB
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="description" class="form-label">Комментарий (необязательно):</label>
+              <textarea class="form-control" id="description" name="description"
+                        rows="3" placeholder="Опишите, что вы отправили..."></textarea>
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-upload"></i> Отправить на проверку
+              </button>
+              <a th:href="@{/chapters/{id}(id=${chapterId})}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Назад к главе
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

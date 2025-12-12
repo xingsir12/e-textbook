@@ -2,6 +2,7 @@ package ru.xing.springcourse.models;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -18,6 +19,9 @@ public class Topic {
 
     @OneToMany(mappedBy = "topic")
     private List<Chapter> chapters;
+
+    @OneToMany(mappedBy = "topic", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Quiz> quizzes = new ArrayList<>();
 
     public Topic() {}
 
@@ -58,5 +62,13 @@ public class Topic {
 
     public void setChapters(List<Chapter> chapters) {
         this.chapters = chapters;
+    }
+
+    public List<Quiz> getQuizzes() {
+        return quizzes;
+    }
+
+    public void setQuizzes(List<Quiz> quizzes) {
+        this.quizzes = quizzes;
     }
 }

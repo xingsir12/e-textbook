@@ -2,6 +2,7 @@ package ru.xing.springcourse.models;
 
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -26,7 +27,8 @@ public class Question {
     private int orderIndex;
 
     @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
-    private List<Answer> answers;
+    @OrderBy("orderIndex ASC")
+    private List<Answer> answers = new ArrayList<>();
 
     public Question() {}
 

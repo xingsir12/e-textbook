@@ -611,7 +611,16 @@
           <a class="nav-link" href="/"><i class="fas fa-home"></i> Главная</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="/topics"><i class="fas fa-layer-group"></i> Темы</a>
+          <th:block th:if="${session.userId}">
+            <a class="nav-link" href="/topics">
+              <i class="fas fa-layer-group"></i> Темы
+            </a>
+          </th:block>
+          <th:block th:unless="${session.userId}">
+            <a class="nav-link" href="/auth/login">
+              <i class="fas fa-layer-group"></i> Темы (войдите)
+            </a>
+          </th:block>
         </li>
       </ul>
 
@@ -639,10 +648,32 @@
           </a>
 
           <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-            <li><a class="dropdown-item" href="/auth/profile"><i class="fas fa-user-circle"></i> Профиль</a></li>
-            <li><a class="dropdown-item" href="/auth/profile#settings"><i class="fas fa-cog"></i> Настройки</a></li>
-            <li><a class="dropdown-item" href="/auth/profile#progress"><i class="fas fa-chart-line"></i> Статистика</a></li>
-            <li><a class="dropdown-item logout" href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Выход</a></li>
+            <!-- Для учителей -->
+            <th:block th:if="${session.userRole == 'ADMIN' or session.userRole == 'SUPERADMIN'}">
+              <li><a class="dropdown-item" href="/teacher/students">
+                <i class="fas fa-users"></i> Мои ученики
+              </a></li>
+              <li><a class="dropdown-item" href="/topics">
+                <i class="fas fa-layer-group"></i> Управление темами
+              </a></li>
+              <li><hr class="dropdown-divider"></li>
+            </th:block>
+
+            <!-- Для учеников -->
+            <th:block th:if="${session.userRole == 'USER'}">
+              <li><a class="dropdown-item" href="/auth/profile">
+                <i class="fas fa-user-circle"></i> Мой профиль
+              </a></li>
+              <li><a class="dropdown-item" href="/auth/profile#progress">
+                <i class="fas fa-chart-line"></i> Моя статистика
+              </a></li>
+              <li><hr class="dropdown-divider"></li>
+            </th:block>
+
+            <!-- Общие для всех -->
+            <li><a class="dropdown-item logout" href="/auth/logout">
+              <i class="fas fa-sign-out-alt"></i> Выход
+            </a></li>
           </ul>
         </div>
 
@@ -655,7 +686,6 @@
             <i class="fas fa-user-plus"></i> Регистрация
           </a>
         </div>
-
       </div>
     </div>
   </div>
@@ -667,10 +697,20 @@
     <div class="container">
       <h1><i class="fas fa-database"></i> Электронный учебник</h1>
       <p>Полный курс по основам баз данных: от теории к практике</p>
+      <!-- В hero section замените кнопки: -->
       <div class="btn-group">
-        <a href="/topics" class="btn btn-primary-light">
-          <i class="fas fa-arrow-right"></i> Начать обучение
-        </a>
+        <!-- Кнопка "Начать обучение" - требует авторизации -->
+        <th:block th:if="${session.userId}">
+          <a href="/topics" class="btn btn-primary-light">
+            <i class="fas fa-arrow-right"></i> Начать обучение
+          </a>
+        </th:block>
+        <th:block th:unless="${session.userId}">
+          <a href="/auth/login" class="btn btn-primary-light">
+            <i class="fas fa-arrow-right"></i> Начать обучение (требуется вход)
+          </a>
+        </th:block>
+
         <a href="#features" class="btn btn-outline-light">
           <i class="fas fa-info-circle"></i> Узнать больше
         </a>
@@ -780,16 +820,24 @@
   </div>
 </section>
 
-<!-- CTA Section -->
-<section class="cta">
+<!-- В CTA section замените кнопку: -->
+<div class="cta">
   <div class="container">
     <h2>Готовы начать обучение?</h2>
     <p>Изучите основы баз данных и станьте экспертом в области управления данными</p>
-    <a href="/topics" class="btn">
-      <i class="fas fa-arrow-right"></i> Перейти к темам
-    </a>
+
+    <th:block th:if="${session.userId}">
+      <a href="/topics" class="btn">
+        <i class="fas fa-arrow-right"></i> Перейти к темам
+      </a>
+    </th:block>
+    <th:block th:unless="${session.userId}">
+      <a href="/auth/login" class="btn">
+        <i class="fas fa-arrow-right"></i> Войти для доступа к темам
+      </a>
+    </th:block>
   </div>
-</section>
+</div>
 
 <!-- Footer -->
 <footer>
@@ -809,9 +857,30 @@
         <h4>Навигация</h4>
         <ul>
           <li><a href="/">Главная</a></li>
-          <li><a href="/topics">Все темы</a></li>
-          <li><a href="/search">Поиск</a></li>
-          <li><a href="/topics/new">Добавить тему</a></li>
+          <li>
+            <th:block th:if="${session.userId}">
+              <a href="/topics">Все темы</a>
+            </th:block>
+            <th:block th:unless="${session.userId}">
+              <a href="/auth/login">Все темы (войдите)</a>
+            </th:block>
+          </li>
+          <li>
+            <th:block th:if="${session.userId}">
+              <a href="/search">Поиск</a>
+            </th:block>
+            <th:block th:unless="${session.userId}">
+              <a href="/auth/login">Поиск (войдите)</a>
+            </th:block>
+          </li>
+          <li>
+            <th:block th:if="${session.userId}">
+              <a href="/topics/new">Добавить тему</a>
+            </th:block>
+            <th:block th:unless="${session.userId}">
+              <a href="/auth/login">Добавить тему (войдите)</a>
+            </th:block>
+          </li>
         </ul>
       </div>
       <div class="footer-section">

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Файлы для проверки</title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-color: #2c3e50;
+      --secondary-color: #3498db;
+    }
+
+    body {
+      background-color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .page-header {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      color: white;
+      padding: 40px 0;
+      margin-bottom: 30px;
+    }
+
+    .file-card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+      transition: transform 0.2s;
+    }
+
+    .file-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .status-badge {
+      font-size: 0.9rem;
+      padding: 6px 12px;
+    }
+
+    .filters {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%); box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 1rem 0;">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/" style="font-weight: bold; font-size: 1.5rem;">
+      <i class="fas fa-book-open"></i> Учебник "Базы данных"
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarContent">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link" href="/"><i class="fas fa-home"></i> Главная</a></li>
+        <li class="nav-item"><a class="nav-link" href="/topics"><i class="fas fa-layer-group"></i> Темы</a></li>
+        <li class="nav-item"><a class="nav-link" href="/teacher/students"><i class="fas fa-users"></i> Мои ученики</a></li>
+        <li class="nav-item"><a class="nav-link active" href="/answers/for-review"><i class="fas fa-check-double"></i> Проверка файлов</a></li>
+      </ul>
+
+      <div class="user-section" style="display: flex; align-items: center; margin-left: 20px;">
+        <div class="dropdown">
+          <a href="#" class="user-avatar dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown"
+             style="display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-radius: 50px; background: rgba(255,255,255,0.15); color: white; text-decoration: none;">
+            <div class="user-avatar-circle" style="width: 42px; height: 42px; border-radius: 50%; background: white; color: #3498db; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+              <i class="fas fa-user"></i>
+            </div>
+            <div class="user-info" style="display: flex; flex-direction: column; line-height: 1.2;">
+              <div class="username" style="font-weight: 600; font-size: 1rem; color: white;" th:text="${session.username}">Username</div>
+              <div class="user-email" style="font-size: 0.8rem; opacity: 0.85; color: white;" th:text="${session.userEmail}">email</div>
+            </div>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+            <li><a class="dropdown-item" href="/teacher/students"><i class="fas fa-users"></i> Мои ученики</a></li>
+            <li><a class="dropdown-item" href="/answers/for-review"><i class="fas fa-check-double"></i> Проверка файлов</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/auth/logout" style="color: #e74c3c;"><i class="fas fa-sign-out-alt"></i> Выход</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <h1><i class="fas fa-check-double"></i> Файлы для проверки</h1>
+    <p>Проверка загруженных файлов учеников</p>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Alerts -->
+  <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="fas fa-check-circle"></i> <span th:text="${success}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="fas fa-exclamation-circle"></i> <span th:text="${error}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Статус:</label>
+        <select class="form-select" id="statusFilter">
+          <option value="">Все статусы</option>
+          <option value="PENDING">Ожидает проверки</option>
+          <option value="UNDER_REVIEW">На проверке</option>
+          <option value="NEEDS_REVISION">Требует доработки</option>
+          <option value="ACCEPTED">Принято</option>
+          <option value="REJECTED">Отклонено</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Ученик:</label>
+        <select class="form-select" id="studentFilter">
+          <option value="">Все ученики</option>
+          <!-- Здесь можно динамически загружать учеников -->
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Глава:</label>
+        <select class="form-select" id="chapterFilter">
+          <option value="">Все главы</option>
+          <!-- Здесь можно динамически загружать главы -->
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card text-white bg-primary">
+        <div class="card-body">
+          <h5 class="card-title"><i class="fas fa-clock"></i> Ожидает</h5>
+          <h2 th:text="${filesForReview != null ? filesForReview.stream().filter(f -> f.status.name() == 'PENDING').count() : 0}">0</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-info">
+        <div class="card-body">
+          <h5 class="card-title"><i class="fas fa-search"></i> На проверке</h5>
+          <h2 th:text="${filesForReview != null ? filesForReview.stream().filter(f -> f.status.name() == 'UNDER_REVIEW').count() : 0}">0</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-warning">
+        <div class="card-body">
+          <h5 class="card-title"><i class="fas fa-edit"></i> На доработке</h5>
+          <h2 th:text="${filesForReview != null ? filesForReview.stream().filter(f -> f.status.name() == 'NEEDS_REVISION').count() : 0}">0</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-success">
+        <div class="card-body">
+          <h5 class="card-title"><i class="fas fa-check"></i> Проверено</h5>
+          <h2 th:text="${filesForReview != null ? filesForReview.stream().filter(f -> f.status.name() == 'ACCEPTED').count() : 0}">0</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Files List -->
+  <div th:if="${filesForReview == null or filesForReview.isEmpty()}" class="alert alert-info">
+    <i class="fas fa-info-circle"></i> Нет файлов для проверки.
+  </div>
+
+  <div id="filesList">
+    <div class="row">
+      <div class="col-12" th:each="file : ${filesForReview}">
+        <div class="file-card" th:data-status="${file.status.name()}"
+             th:data-student="${file.user.username}"
+             th:data-chapter="${file.chapter.id}">
+          <div class="d-flex justify-content-between align-items-start">
+            <div class="flex-grow-1">
+              <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="file-icon" style="font-size: 2rem; color: #3498db;">
+                  <i class="fas fa-file-pdf" th:if="${file.mimeType == 'application/pdf'}"></i>
+                  <i class="fas fa-file-word" th:if="${file.mimeType == 'application/msword' or file.mimeType == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}"></i>
+                  <i class="fas fa-file-text" th:if="${file.mimeType == 'text/plain'}"></i>
+                  <i class="fas fa-file-archive" th:if="${file.mimeType == 'application/zip' or file.mimeType == 'application/x-rar-compressed'}"></i>
+                  <i class="fas fa-file" th:if="${file.mimeType == null or (file.mimeType != 'application/pdf' and file.mimeType != 'application/msword' and file.mimeType != 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' and file.mimeType != 'text/plain' and file.mimeType != 'application/zip' and file.mimeType != 'application/x-rar-compressed')}"></i>
+                </div>
+                <div>
+                  <h5 class="mb-0" th:text="${file.originalFilename}">filename.ext</h5>
+                  <p class="text-muted mb-0">
+                    <i class="fas fa-user-graduate me-1"></i>
+                    <a th:href="@{/teacher/students/{id}(id=${file.user.id})}"
+                       class="text-decoration-none">
+                      <span th:text="${file.user.fullName}">Имя Фамилия</span>
+                    </a> |
+                    <i class="fas fa-book me-1"></i>
+                    <span th:text="${file.chapter.title}">Название главы</span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                                <span th:class="'badge status-badge ' +
+                                    ${file.status.name() == 'PENDING' ? 'bg-warning' :
+                                     file.status.name() == 'ACCEPTED' ? 'bg-success' :
+                                     file.status.name() == 'REJECTED' ? 'bg-danger' :
+                                     file.status.name() == 'UNDER_REVIEW' ? 'bg-info' :
+                                     file.status.name() == 'NEEDS_REVISION' ? 'bg-warning' : 'bg-secondary'}">
+                                    <span th:switch="${file.status.name()}">
+                                        <span th:case="'PENDING'"><i class="fas fa-clock"></i> Ожидает проверки</span>
+                                        <span th:case="'ACCEPTED'"><i class="fas fa-check"></i> Принято</span>
+                                        <span th:case="'REJECTED'"><i class="fas fa-times"></i> Отклонено</span>
+                                        <span th:case="'UNDER_REVIEW'"><i class="fas fa-search"></i> На проверке</span>
+                                        <span th:case="'NEEDS_REVISION'"><i class="fas fa-edit"></i> Требует доработки</span>
+                                    </span>
+                                </span>
+
+                <span class="text-muted small ms-3">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    <span th:text="${#temporals.format(file.uploadedAt, 'dd.MM.yyyy HH:mm')}">01.01.2023 12:00</span> |
+                                    <i class="fas fa-weight me-1"></i>
+                                    <span th:text="${#numbers.formatDecimal(file.fileSize/1024.0, 1, 2)}">100</span> KB
+                                </span>
+              </div>
+
+              <div th:if="${file.description}" class="mb-3">
+                <strong class="small">Комментарий ученика:</strong>
+                <p class="mb-1 small text-muted" th:text="${file.description}"></p>
+              </div>
+
+              <div th:if="${file.teacherMark != null}" class="mb-2">
+                <strong class="small">Оценка:</strong>
+                <span class="badge bg-primary">
+                                    <span th:text="${file.teacherMark}">10</span>/10
+                                </span>
+                <span th:if="${file.teacherComment}" class="ms-2 small text-muted">
+                                    Комментарий: <span th:text="${file.teacherComment}"></span>
+                                </span>
+              </div>
+            </div>
+
+            <div class="ms-3 d-flex flex-column gap-2">
+              <!-- Download Button -->
+              <a th:href="@{${file.filePath}}"
+                 class="btn btn-sm btn-primary"
+                 download
+                 th:download="${file.originalFilename}">
+                <i class="fas fa-download"></i> Скачать
+              </a>
+
+              <!-- Evaluate Button -->
+              <a th:href="@{/answers/evaluate/{fileId}(fileId=${file.id})}"
+                 th:if="${file.status.name() == 'PENDING' or file.status.name() == 'UNDER_REVIEW' or file.status.name() == 'NEEDS_REVISION'}"
+                 class="btn btn-sm btn-success">
+                <i class="fas fa-check"></i> Оценить
+              </a>
+
+              <!-- View Student Button -->
+              <a th:href="@{/teacher/students/{id}(id=${file.user.id})}"
+                 class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-user-graduate"></i> К ученику
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center mt-4">
+    <a href="/teacher/students" class="btn btn-secondary">
+      <i class="fas fa-users"></i> К списку учеников
+    </a>
+    <a href="/" class="btn btn-outline-primary ms-2">
+      <i class="fas fa-home"></i> На главную
+    </a>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Filter functionality
+  document.addEventListener('DOMContentLoaded', function() {
+    const statusFilter = document.getElementById('statusFilter');
+    const studentFilter = document.getElementById('studentFilter');
+    const chapterFilter = document.getElementById('chapterFilter');
+    const fileCards = document.querySelectorAll('.file-card');
+
+    function applyFilters() {
+      const selectedStatus = statusFilter.value;
+      const selectedStudent = studentFilter.value;
+      const selectedChapter = chapterFilter.value;
+
+      fileCards.forEach(card => {
+        const cardStatus = card.getAttribute('data-status');
+        const cardStudent = card.getAttribute('data-student');
+        const cardChapter = card.getAttribute('data-chapter');
+
+        let show = true;
+
+        if (selectedStatus && cardStatus !== selectedStatus) {
+          show = false;
+        }
+
+        // Здесь можно добавить фильтрацию по ученику и главе
+        // когда будут заполнены соответствующие селекты
+
+        if (show) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    statusFilter.addEventListener('change', applyFilters);
+    studentFilter.addEventListener('change', applyFilters);
+    chapterFilter.addEventListener('change', applyFilters);
+  });
+</script>
+</body>
+</html>

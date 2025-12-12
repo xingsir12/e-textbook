@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Оценка файла - ' + ${answerFile.originalFilename}">Оценка файла</title>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+
+        .file-info-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .evaluation-form {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .star-rating {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .star-rating .star {
+            font-size: 2rem;
+            color: #ffc107;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .star-rating .star:hover {
+            transform: scale(1.2);
+        }
+
+        .star-rating .star i {
+            pointer-events: none; /* Важно! Клик должен обрабатываться на span, а не на i */
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%); box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 1rem 0;">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/" style="font-weight: bold; font-size: 1.5rem;">
+            <i class="fas fa-book-open"></i> Учебник "Базы данных"
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarContent">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="/"><i class="fas fa-home"></i> Главная</a></li>
+                <li class="nav-item"><a class="nav-link" href="/topics"><i class="fas fa-layer-group"></i> Темы</a></li>
+                <li class="nav-item"><a class="nav-link" href="/teacher/students"><i class="fas fa-users"></i> Мои ученики</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/answers/for-review"><i class="fas fa-check-double"></i> Проверка файлов</a></li>
+            </ul>
+
+            <div class="user-section" style="display: flex; align-items: center; margin-left: 20px;">
+                <div class="dropdown">
+                    <a href="#" class="user-avatar dropdown-toggle" id="userDropdown" data-bs-toggle="dropdown"
+                       style="display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-radius: 50px; background: rgba(255,255,255,0.15); color: white; text-decoration: none;">
+                        <div class="user-avatar-circle" style="width: 42px; height: 42px; border-radius: 50%; background: white; color: #3498db; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="user-info" style="display: flex; flex-direction: column; line-height: 1.2;">
+                            <div class="username" style="font-weight: 600; font-size: 1rem; color: white;" th:text="${session.username}">Username</div>
+                            <div class="user-email" style="font-size: 0.8rem; opacity: 0.85; color: white;" th:text="${session.userEmail}">email</div>
+                        </div>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                        <li><a class="dropdown-item" href="/teacher/students"><i class="fas fa-users"></i> Мои ученики</a></li>
+                        <li><a class="dropdown-item" href="/answers/for-review"><i class="fas fa-check-double"></i> Проверка файлов</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/auth/logout" style="color: #e74c3c;"><i class="fas fa-sign-out-alt"></i> Выход</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-check-circle"></i> Оценка файла</h1>
+        <p>Проверка и оценка загруженного файла ученика</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Alerts -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle"></i> <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- File Information -->
+    <div class="file-info-card">
+        <div class="row">
+            <div class="col-md-8">
+                <h4><i class="fas fa-file me-2"></i> <span th:text="${answerFile.originalFilename}">Файл.docx</span></h4>
+
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <strong><i class="fas fa-user-graduate me-2"></i> Ученик:</strong><br>
+                            <span th:text="${answerFile.user.fullName}">Имя Фамилия</span><br>
+                            <small class="text-muted">@<span th:text="${answerFile.user.username}">username</span></small>
+                        </p>
+
+                        <p class="mb-2">
+                            <strong><i class="fas fa-book me-2"></i> Глава:</strong><br>
+                            <span th:text="${answerFile.chapter.title}">Название главы</span><br>
+                            <small class="text-muted">Глава <span th:text="${answerFile.chapter.orderIndex}">1</span></small>
+                        </p>
+                    </div>
+
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <strong><i class="fas fa-calendar me-2"></i> Загружено:</strong><br>
+                            <span th:text="${#temporals.format(answerFile.uploadedAt, 'dd.MM.yyyy HH:mm')}">01.01.2023 12:00</span>
+                        </p>
+
+                        <p class="mb-2">
+                            <strong><i class="fas fa-weight me-2"></i> Размер:</strong><br>
+                            <span th:text="${#numbers.formatDecimal(answerFile.fileSize/1024.0, 1, 2)}">100</span> KB
+                        </p>
+
+                        <p class="mb-0">
+                            <strong><i class="fas fa-info-circle me-2"></i> Текущий статус:</strong><br>
+                            <span th:class="'badge ' +
+                                ${answerFile.status.name() == 'PENDING' ? 'bg-warning' :
+                                 answerFile.status.name() == 'ACCEPTED' ? 'bg-success' :
+                                 answerFile.status.name() == 'REJECTED' ? 'bg-danger' :
+                                 answerFile.status.name() == 'UNDER_REVIEW' ? 'bg-info' :
+                                 answerFile.status.name() == 'NEEDS_REVISION' ? 'bg-warning' : 'bg-secondary'}">
+                                <span th:text="${answerFile.status.name()}">PENDING</span>
+                            </span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Student Comment -->
+                <div th:if="${answerFile.description != null and !answerFile.description.isEmpty()}" class="mt-3">
+                    <h6><i class="fas fa-comment me-2"></i> Комментарий ученика:</h6>
+                    <div class="border p-3 rounded bg-light">
+                        <p class="mb-0" th:text="${answerFile.description}">Комментарий ученика к файлу...</p>
+                    </div>
+                </div>
+
+                <!-- Download Button -->
+                <div class="mt-4">
+                    <a th:href="@{${answerFile.filePath}}"
+                       class="btn btn-primary"
+                       download
+                       th:download="${answerFile.originalFilename}">
+                        <i class="fas fa-download"></i> Скачать файл для проверки
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <!-- File Preview (if image) -->
+                <div th:if="${answerFile.mimeType != null and answerFile.mimeType.startsWith('image/')}"
+                     class="text-center">
+                    <h6><i class="fas fa-image me-2"></i> Предпросмотр:</h6>
+                    <img th:src="@{${answerFile.filePath}}"
+                         alt="Preview"
+                         class="img-fluid rounded border"
+                         style="max-height: 200px;">
+                </div>
+
+                <!-- File Type Icon -->
+                <div th:unless="${answerFile.mimeType != null and answerFile.mimeType.startsWith('image/')}"
+                     class="text-center">
+                    <div class="file-icon-display" style="font-size: 8rem; color: #3498db;">
+                        <i th:if="${answerFile.mimeType == 'application/pdf'}" class="fas fa-file-pdf"></i>
+                        <i th:if="${answerFile.mimeType == 'application/msword' or answerFile.mimeType == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}"
+                           class="fas fa-file-word"></i>
+                        <i th:if="${answerFile.mimeType == 'text/plain'}" class="fas fa-file-text"></i>
+                        <i th:if="${answerFile.mimeType == 'application/zip' or answerFile.mimeType == 'application/x-rar-compressed'}"
+                           class="fas fa-file-archive"></i>
+                        <i th:if="${answerFile.mimeType == null or (answerFile.mimeType != 'application/pdf' and answerFile.mimeType != 'application/msword' and answerFile.mimeType != 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' and answerFile.mimeType != 'text/plain' and answerFile.mimeType != 'application/zip' and answerFile.mimeType != 'application/x-rar-compressed' and not answerFile.mimeType.startsWith('image/'))}"
+                           class="fas fa-file"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Evaluation Form -->
+    <div class="evaluation-form">
+        <h3><i class="fas fa-edit me-2"></i> Форма оценки</h3>
+
+        <form th:action="@{/answers/evaluate/{fileId}(fileId=${answerFile.id})}" method="post">
+            <!-- Mark -->
+            <div class="mb-4">
+                <label class="form-label"><strong>Оценка (1-10 баллов):</strong></label>
+                <div class="star-rating mb-2" id="starRating" style="display: flex; gap: 5px;">
+                    <span class="star" data-value="1" style="cursor: pointer; font-size: 2rem; color: #ffc107;"><i class="far fa-star"></i></span>
+                    <span class="star" data-value="2" style="cursor: pointer; font-size: 2rem; color: #ffc107;"><i class="far fa-star"></i></span>
+                    <span class="star" data-value="3" style="cursor: pointer; font-size: 2rem; color: #ffc107;"><i class="far fa-star"></i></span>
+                    <span class="star" data-value="4" style="cursor: pointer; font-size: 2rem; color: #ffc107;"><i class="far fa-star"></i></span>
+                    <span class="star" data-value="5" style="cursor: pointer; font-size: 2rem; color: #ffc107;"><i class="far fa-star"></i></span>
+                    <span class="star" data-value="6" style="cursor: pointer; font-size: 2rem; color: #ffc107;"><i class="far fa-star"></i></span>
+                    <span class="star" data-value="7" style="cursor: pointer; font-size: 2rem; color: #ffc107;"><i class="far fa-star"></i></span>
+                    <span class="star" data-value="8" style="cursor: pointer; font-size: 2rem; color: #ffc107;"><i class="far fa-star"></i></span>
+                    <span class="star" data-value="9" style="cursor: pointer; font-size: 2rem; color: #ffc107;"><i class="far fa-star"></i></span>
+                    <span class="star" data-value="10" style="cursor: pointer; font-size: 2rem; color: #ffc107;"><i class="far fa-star"></i></span>
+                </div>
+                <input type="hidden" name="mark" id="markInput" value="" required>
+                <div class="text-muted small">Выбранная оценка: <strong id="selectedMark" style="font-size: 1.2rem; color: #3498db;">0</strong>/10</div>
+            </div>
+
+            <!-- Status -->
+            <div class="mb-4">
+                <label class="form-label"><strong>Статус проверки:</strong></label>
+                <select name="status" class="form-select" required>
+                    <option value="">Выберите статус...</option>
+                    <option value="ACCEPTED">✅ Принято</option>
+                    <option value="REJECTED">❌ Отклонено</option>
+                    <option value="NEEDS_REVISION">🔄 Требует доработки</option>
+                    <option value="UNDER_REVIEW">⏳ На проверке</option>
+                </select>
+            </div>
+
+            <!-- Comment -->
+            <div class="mb-4">
+                <label class="form-label"><strong>Комментарий для ученика:</strong></label>
+                <textarea name="comment"
+                          class="form-control"
+                          rows="4"
+                          placeholder="Оставьте комментарий для ученика..."
+                          required></textarea>
+                <div class="form-text">Комментарий будет виден ученику</div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex justify-content-between">
+                <a th:href="@{/answers/for-review}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Назад к списку
+                </a>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-check"></i> Сохранить оценку
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+<script>
+    // Star rating functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const stars = document.querySelectorAll('.star-rating .star');
+        const markInput = document.getElementById('markInput');
+        const selectedMarkSpan = document.getElementById('selectedMark');
+        let currentRating = 0;
+
+        console.log('Stars found:', stars.length); // Для отладки
+
+        // Функция для обновления звезд
+        function updateStars(rating) {
+            stars.forEach((star, index) => {
+                const starIndex = index + 1;
+                const icon = star.querySelector('i');
+                if (starIndex <= rating) {
+                    icon.className = 'fas fa-star'; // Заполненная звезда
+                } else {
+                    icon.className = 'far fa-star'; // Пустая звезда
+                }
+            });
+        }
+
+        // Обработка клика на звезду
+        stars.forEach(star => {
+            star.addEventListener('click', function(e) {
+                e.preventDefault();
+                const value = parseInt(this.getAttribute('data-value'));
+                currentRating = value;
+                markInput.value = value;
+                selectedMarkSpan.textContent = value;
+                updateStars(value);
+                console.log('Selected rating:', value); // Для отладки
+            });
+
+            // Эффект при наведении
+            star.addEventListener('mouseover', function() {
+                const value = parseInt(this.getAttribute('data-value'));
+                updateStars(value);
+            });
+
+            // Эффект при уходе мыши - вернуться к текущему рейтингу
+            star.addEventListener('mouseout', function() {
+                updateStars(currentRating);
+            });
+        });
+
+        // Валидация формы
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const markValue = markInput.value;
+                console.log('Form submitted with mark:', markValue); // Для отладки
+
+                if (!markValue || markValue === '' || parseInt(markValue) < 1 || parseInt(markValue) > 10) {
+                    e.preventDefault();
+                    alert('Пожалуйста, выберите оценку от 1 до 10');
+                    return false;
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

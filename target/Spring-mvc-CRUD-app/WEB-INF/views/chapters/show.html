@@ -486,286 +486,356 @@
                 padding: 1rem;
             }
         }
+
+        /* Стиль для информационного сообщения */
+        .info-message {
+            background-color: rgba(241, 196, 15, 0.1);
+            padding: 10px 15px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #f39c12;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .info-message i {
+            margin-right: 5px;
+        }
     </style>
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
-    <div class="container-fluid">
-        <a class="navbar-brand navbar-brand-custom" href="/">
-            <i class="fas fa-book-open"></i>
-            <span>Учебник "Базы данных"</span>
+<th:block th:unless="${session.userId}">
+    <div style="text-align: center; padding: 100px 20px;">
+        <h1 style="color: #2c3e50;">Требуется авторизация</h1>
+        <p style="font-size: 1.2rem; margin: 20px 0;">Для просмотра главы необходимо войти в систему</p>
+        <a href="/auth/login" class="btn" style="background-color: #3498db; color: white; padding: 12px 30px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 10px;">
+            <i class="fas fa-sign-in-alt"></i> Войти
         </a>
+        <a href="/" class="btn" style="background-color: #95a5a6; color: white; padding: 12px 30px; text-decoration: none; border-radius: 4px; display: inline-block; margin: 10px;">
+            <i class="fas fa-home"></i> На главную
+        </a>
+    </div>
+</th:block>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+<th:block th:if="${session.userId}">
 
-        <div class="collapse navbar-collapse" id="navbarContent">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item">
-                    <a class="nav-link nav-link-custom" href="/">
-                        <i class="fas fa-home"></i> Главная
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link nav-link-custom" href="/topics">
-                        <i class="fas fa-layer-group"></i> Темы
-                    </a>
-                </li>
-            </ul>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand navbar-brand-custom" href="/">
+                <i class="fas fa-book-open"></i>
+                <span>Учебник "Базы данных"</span>
+            </a>
 
-            <form class="search-form d-flex" action="/search" method="get">
-                <input class="form-control" type="search" name="query" placeholder="Поиск..." required>
-                <button class="btn btn-outline-light ms-2" type="submit">
-                    <i class="fas fa-search"></i>
-                </button>
-            </form>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-            <div class="user-section">
-                <div th:if="${session.userId}" class="dropdown">
-                    <a href="#" class="user-avatar dropdown-toggle" role="button" id="userDropdown"
-                       data-bs-toggle="dropdown" aria-expanded="false">
-                        <div class="user-avatar-circle">
-                            <i class="fas fa-user"></i>
-                        </div>
-                        <div class="user-info">
-                            <div class="username" th:text="${session.username}"></div>
-                            <div class="user-email" th:text="${session.userEmail}"></div>
-                        </div>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                        <li><a class="dropdown-item" href="/auth/profile">
-                            <i class="fas fa-user-circle"></i> Профиль
-                        </a></li>
-                        <li><a class="dropdown-item" href="/auth/profile#settings">
-                            <i class="fas fa-cog"></i> Настройки
-                        </a></li>
-                        <li><a class="dropdown-item" href="/auth/profile#progress">
-                            <i class="fas fa-chart-line"></i> Статистика
-                        </a></li>
-                        <li><a class="dropdown-item logout" href="/auth/logout">
-                            <i class="fas fa-sign-out-alt"></i> Выход
-                        </a></li>
-                    </ul>
-                </div>
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="/">
+                            <i class="fas fa-home"></i> Главная
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-custom" href="/topics">
+                            <i class="fas fa-layer-group"></i> Темы
+                        </a>
+                    </li>
+                </ul>
 
-                <div th:if="not ${session.userId}" class="auth-buttons">
-                    <a href="/auth/login" class="btn-login">
-                        <i class="fas fa-sign-in-alt"></i> Вход
-                    </a>
-                    <a href="/auth/register" class="btn-register">
-                        <i class="fas fa-user-plus"></i> Регистрация
-                    </a>
+                <form class="search-form d-flex" action="/search" method="get">
+                    <input class="form-control" type="search" name="query" placeholder="Поиск..." required>
+                    <button class="btn btn-outline-light ms-2" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+
+                <div class="user-section">
+                    <div th:if="${session.userId}" class="dropdown">
+                        <a href="#" class="user-avatar dropdown-toggle" role="button" id="userDropdown"
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="user-avatar-circle">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="user-info">
+                                <div class="username" th:text="${session.username}"></div>
+                                <div class="user-email" th:text="${session.userEmail}"></div>
+                            </div>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li><a class="dropdown-item" href="/auth/profile">
+                                <i class="fas fa-user-circle"></i> Профиль
+                            </a></li>
+                            <li><a class="dropdown-item" href="/auth/profile#settings">
+                                <i class="fas fa-cog"></i> Настройки
+                            </a></li>
+                            <li><a class="dropdown-item" href="/auth/profile#progress">
+                                <i class="fas fa-chart-line"></i> Статистика
+                            </a></li>
+                            <li><a class="dropdown-item logout" href="/auth/logout">
+                                <i class="fas fa-sign-out-alt"></i> Выход
+                            </a></li>
+                        </ul>
+                    </div>
+
+                    <div th:if="not ${session.userId}" class="auth-buttons">
+                        <a href="/auth/login" class="btn-login">
+                            <i class="fas fa-sign-in-alt"></i> Вход
+                        </a>
+                        <a href="/auth/register" class="btn-register">
+                            <i class="fas fa-user-plus"></i> Регистрация
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-</nav>
+    </nav>
 
-<div class="chapter-header">
+    <div class="chapter-header">
+        <div class="container">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb breadcrumb-custom">
+                    <li class="breadcrumb-item"><a href="/">Главная</a></li>
+                    <li class="breadcrumb-item"><a href="/topics">Темы</a></li>
+                    <li class="breadcrumb-item">
+                        <a th:href="@{/topics/{id}(id=${chapter.topic.id})}" th:text="${chapter.topic.title}"></a>
+                    </li>
+                    <li class="breadcrumb-item active" th:text="${chapter.title}"></li>
+                </ol>
+            </nav>
+
+            <h1 class="chapter-title">
+                <span th:text="${chapter.orderIndex}"></span>.
+                <span th:text="${chapter.title}"></span>
+            </h1>
+
+            <div class="chapter-meta">
+                <strong>Тема:</strong>
+                <a th:href="@{/topics/{id}(id=${chapter.topic.id})}" th:text="${chapter.topic.title}"></a>
+            </div>
+
+            <!-- Панель редактирования только для ADMIN и SUPERADMIN -->
+            <th:block th:if="${session.userRole == 'ADMIN' or session.userRole == 'SUPERADMIN'}">
+                <div class="edit-controls">
+                    <a th:href="@{/chapters/{id}/edit(id=${chapter.id})}" class="btn-edit">
+                        <i class="fas fa-edit"></i> Редактировать главу
+                    </a>
+                    <a th:href="@{/content-blocks/new(chapterId=${chapter.id})}" class="btn-add">
+                        <i class="fas fa-plus"></i> Добавить контент
+                    </a>
+                    <a th:href="@{/media/new(chapterId=${chapter.id})}" class="btn-upload">
+                        <i class="fas fa-upload"></i> Загрузить медиа
+                    </a>
+                </div>
+            </th:block>
+
+            <!-- Для USER показываем информационное сообщение -->
+            <th:block th:if="${session.userRole == 'USER'}">
+                <!-- Кнопка загрузки ответов для студентов -->
+                <a th:href="@{/answers/upload/{chapterId}(chapterId=${chapter.id})}" class="btn-upload">
+                    <i class="fas fa-upload"></i> Загрузить ответы
+                </a>
+
+                <!-- Кнопка просмотра моих загрузок -->
+                <a th:href="@{/answers/my-files}" class="btn-edit">
+                    <i class="fas fa-file-alt"></i> Мои загрузки
+                </a>
+            </th:block>
+        </div>
+    </div>
+
+    <div th:if="${param.uploadSuccess}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> Файл успешно загружен и отправлен на проверку!
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
     <div class="container">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb breadcrumb-custom">
-                <li class="breadcrumb-item"><a href="/">Главная</a></li>
-                <li class="breadcrumb-item"><a href="/topics">Темы</a></li>
-                <li class="breadcrumb-item">
-                    <a th:href="@{/topics/{id}(id=${chapter.topic.id})}" th:text="${chapter.topic.title}"></a>
-                </li>
-                <li class="breadcrumb-item active" th:text="${chapter.title}"></li>
-            </ol>
-        </nav>
 
-        <h1 class="chapter-title">
-            <span th:text="${chapter.orderIndex}"></span>.
-            <span th:text="${chapter.title}"></span>
-        </h1>
+        <!-- Теоретический материал -->
+        <div class="content-section" th:if="${not #lists.isEmpty(contentBlocks)}">
+            <h2 class="section-title">
+                <i class="fas fa-file-alt"></i> Теоретический материал
+            </h2>
 
-        <div class="chapter-meta">
-            <strong>Тема:</strong>
-            <a th:href="@{/topics/{id}(id=${chapter.topic.id})}" th:text="${chapter.topic.title}"></a>
-        </div>
+            <div th:each="block : ${contentBlocks}" class="content-block">
+                <div th:switch="${block.contentType}">
+                    <div th:case="'text'" class="content-text">
+                        <p th:utext="${block.content}"></p>
+                    </div>
 
-        <div class="edit-controls">
-            <a th:href="@{/chapters/{id}/edit(id=${chapter.id})}" class="btn-edit">
-                <i class="fas fa-edit"></i> Редактировать
-            </a>
-            <a th:href="@{/content-blocks/new(chapterId=${chapter.id})}" class="btn-add">
-                <i class="fas fa-plus"></i> Добавить контент
-            </a>
-            <a th:href="@{/media/new(chapterId=${chapter.id})}" class="btn-upload">
-                <i class="fas fa-upload"></i> Загрузить медиа
-            </a>
-        </div>
-    </div>
-</div>
+                    <div th:case="'html'" class="content-html">
+                        <div th:utext="${block.content}"></div>
+                    </div>
 
-<div class="container">
+                    <div th:case="'code'" class="code-block">
+                        <code th:text="${block.content}"></code>
+                    </div>
 
-    <!-- Теоретический материал -->
-    <div class="content-section" th:if="${not #lists.isEmpty(contentBlocks)}">
-        <h2 class="section-title">
-            <i class="fas fa-file-alt"></i> Теоретический материал
-        </h2>
+                    <div th:case="'formula'" class="formula">
+                        <div th:utext="${block.content}"></div>
+                    </div>
 
-        <div th:each="block : ${contentBlocks}" class="content-block">
-            <div th:switch="${block.contentType}">
-                <div th:case="'text'" class="content-text">
-                    <p th:utext="${block.content}"></p>
+                    <div th:case="*">
+                        <div th:utext="${block.content}"></div>
+                    </div>
                 </div>
 
-                <div th:case="'html'" class="content-html">
-                    <div th:utext="${block.content}"></div>
-                </div>
-
-                <div th:case="'code'" class="code-block">
-                    <code th:text="${block.content}"></code>
-                </div>
-
-                <div th:case="'formula'" class="formula">
-                    <div th:utext="${block.content}"></div>
-                </div>
-
-                <div th:case="*">
-                    <div th:utext="${block.content}"></div>
-                </div>
-            </div>
-
-            <div class="block-controls">
-                <a th:href="@{/content-blocks/{id}/edit(id=${block.id})}" class="btn-outline-edit">
-                    <i class="fas fa-edit"></i> Редактировать
-                </a>
-                <a th:href="@{/content-blocks/{id}/delete(id=${block.id})}" class="btn-outline-delete"
-                   onclick="return confirm('Удалить контент?');">
-                    <i class="fas fa-trash"></i> Удалить
-                </a>
+                <!-- Кнопки управления контентом только для ADMIN и SUPERADMIN -->
+                <th:block th:if="${session.userRole == 'ADMIN' or session.userRole == 'SUPERADMIN'}">
+                    <div class="block-controls">
+                        <a th:href="@{/content-blocks/{id}/edit(id=${block.id})}" class="btn-outline-edit">
+                            <i class="fas fa-edit"></i> Редактировать
+                        </a>
+                        <a th:href="@{/content-blocks/{id}/delete(id=${block.id})}" class="btn-outline-delete"
+                           onclick="return confirm('Удалить контент?');">
+                            <i class="fas fa-trash"></i> Удалить
+                        </a>
+                    </div>
+                </th:block>
             </div>
         </div>
-    </div>
 
-    <div th:if="${#lists.isEmpty(contentBlocks)}" class="content-section">
-        <div class="no-content">
-            <i class="fas fa-file-slash"></i>
-            <h4>Нет теоретического материала</h4>
-            <p><a th:href="@{/content-blocks/new(chapterId=${chapter.id})}">Добавить контент</a></p>
+        <div th:if="${#lists.isEmpty(contentBlocks)}" class="content-section">
+            <div class="no-content">
+                <i class="fas fa-file-slash"></i>
+                <h4>Нет теоретического материала</h4>
+                <!-- Ссылка "Добавить контент" только для ADMIN и SUPERADMIN -->
+                <th:block th:if="${session.userRole == 'ADMIN' or session.userRole == 'SUPERADMIN'}">
+                    <p><a th:href="@{/content-blocks/new(chapterId=${chapter.id})}">Добавить контент</a></p>
+                </th:block>
+                <!-- Для USER показываем сообщение -->
+                <th:block th:if="${session.userRole == 'USER'}">
+                    <p class="text-muted">Ожидайте, пока администратор добавит материал</p>
+                </th:block>
+            </div>
         </div>
-    </div>
 
-    <!-- Мультимедиа -->
-    <div class="content-section" th:if="${not #lists.isEmpty(media)}">
-        <h2 class="section-title">
-            <i class="fas fa-photo-film"></i> Мультимедиа
-        </h2>
+        <!-- Мультимедиа -->
+        <div class="content-section" th:if="${not #lists.isEmpty(media)}">
+            <h2 class="section-title">
+                <i class="fas fa-photo-film"></i> Мультимедиа
+            </h2>
 
-        <div th:each="m : ${media}" class="media-item">
-            <h4 class="media-title" th:text="${m.title}"></h4>
-            <p class="media-description" th:text="${m.description}"></p>
+            <div th:each="m : ${media}" class="media-item">
+                <h4 class="media-title" th:text="${m.title}"></h4>
+                <p class="media-description" th:text="${m.description}"></p>
 
-            <div class="media-content" th:switch="${m.mediaType}">
-                <div th:case="'image'">
-                    <img th:src="@{${m.filePath}}" th:alt="${m.title}">
-                </div>
+                <div class="media-content" th:switch="${m.mediaType}">
+                    <div th:case="'image'">
+                        <img th:src="@{${m.filePath}}" th:alt="${m.title}">
+                    </div>
 
-                <div th:case="'video'">
-                    <video controls style="width: 100%; max-width: 600px;">
-                        <source th:src="@{${m.filePath}}" th:attr="type=${m.mimeType}">
-                        Ваш браузер не поддерживает видео.
-                    </video>
-                </div>
-
-                <div th:case="'audio'">
-                    <audio controls style="width: 100%;">
-                        <source th:src="@{${m.filePath}}" th:attr="type=${m.mimeType}">
-                        Ваш браузер не поддерживает аудио.
+                    <div th:case="'video'">
+                        <video controls style="width: 100%; max-width: 600px;">
+                            <source th:src="@{${m.filePath}}" th:attr="type=${m.mimeType}">
+                            Ваш браузер не поддерживает видео.
                         </video>
+                    </div>
+
+                    <div th:case="'audio'">
+                        <audio controls style="width: 100%;">
+                            <source th:src="@{${m.filePath}}" th:attr="type=${m.mimeType}">
+                            Ваш браузер не поддерживает аудио.
+                        </audio>
+                    </div>
+
+                    <div th:case="'pdf'">
+                        <a th:href="@{${m.filePath}}" class="btn btn-sm btn-primary" target="_blank">
+                            <i class="fas fa-file-pdf"></i> Открыть PDF
+                        </a>
+                    </div>
+
+                    <div th:case="*">
+                        <a th:href="@{${m.filePath}}" class="btn btn-sm btn-primary" download>
+                            <i class="fas fa-download"></i> Скачать файл
+                        </a>
+                    </div>
                 </div>
 
-                <div th:case="'pdf'">
-                    <a th:href="@{${m.filePath}}" class="btn btn-sm btn-primary" target="_blank">
-                        <i class="fas fa-file-pdf"></i> Открыть PDF
-                    </a>
-                </div>
-
-                <div th:case="*">
-                    <a th:href="@{${m.filePath}}" class="btn btn-sm btn-primary" download>
-                        <i class="fas fa-download"></i> Скачать файл
-                    </a>
-                </div>
-            </div>
-
-            <div class="media-controls">
-                <a th:href="@{/media/{id}/edit(id=${m.id})}" class="btn-outline-edit">
-                    <i class="fas fa-edit"></i> Редактировать
-                </a>
-                <a th:href="@{/media/{id}/delete(id=${m.id})}" class="btn-outline-delete"
-                   onclick="return confirm('Удалить медиа?');">
-                    <i class="fas fa-trash"></i> Удалить
-                </a>
+                <!-- Кнопки управления медиа только для ADMIN и SUPERADMIN -->
+                <th:block th:if="${session.userRole == 'ADMIN' or session.userRole == 'SUPERADMIN'}">
+                    <div class="media-controls">
+                        <a th:href="@{/media/{id}/edit(id=${m.id})}" class="btn-outline-edit">
+                            <i class="fas fa-edit"></i> Редактировать
+                        </a>
+                        <a th:href="@{/media/{id}/delete(id=${m.id})}" class="btn-outline-delete"
+                           onclick="return confirm('Удалить медиа?');">
+                            <i class="fas fa-trash"></i> Удалить
+                        </a>
+                    </div>
+                </th:block>
             </div>
         </div>
-    </div>
 
-    <div th:if="${#lists.isEmpty(media)}" class="content-section">
-        <div class="no-content">
-            <i class="fas fa-image"></i>
-            <h4>Нет мультимедиа</h4>
-            <p><a th:href="@{/media/new(chapterId=${chapter.id})}">Загрузить медиа</a></p>
+        <div th:if="${#lists.isEmpty(media)}" class="content-section">
+            <div class="no-content">
+                <i class="fas fa-image"></i>
+                <h4>Нет мультимедиа</h4>
+                <!-- Ссылка "Загрузить медиа" только для ADMIN и SUPERADMIN -->
+                <th:block th:if="${session.userRole == 'ADMIN' or session.userRole == 'SUPERADMIN'}">
+                    <p><a th:href="@{/media/new(chapterId=${chapter.id})}">Загрузить медиа</a></p>
+                </th:block>
+                <!-- Для USER показываем сообщение -->
+                <th:block th:if="${session.userRole == 'USER'}">
+                    <p class="text-muted">Ожидайте, пока администратор добавит медиа-материалы</p>
+                </th:block>
+            </div>
         </div>
-    </div>
 
-    <!-- Навигация по главам -->
-    <div class="chapter-nav">
-        <div th:if="${previousChapter != null}">
-            <a th:href="@{/chapters/{id}(id=${previousChapter.id})}" class="nav-item">
+        <!-- Навигация по главам -->
+        <div class="chapter-nav">
+            <div th:if="${previousChapter != null}">
+                <a th:href="@{/chapters/{id}(id=${previousChapter.id})}" class="nav-item">
+                    <i class="fas fa-chevron-left"></i>
+                    <div>
+                        <small>Предыдущая глава</small>
+                        <strong th:text="${previousChapter.title}"></strong>
+                    </div>
+                </a>
+            </div>
+            <div th:if="${previousChapter == null}" class="nav-item disabled">
                 <i class="fas fa-chevron-left"></i>
                 <div>
-                    <small>Предыдущая глава</small>
-                    <strong th:text="${previousChapter.title}"></strong>
+                    <small>Первая глава</small>
                 </div>
-            </a>
-        </div>
-        <div th:if="${previousChapter == null}" class="nav-item disabled">
-            <i class="fas fa-chevron-left"></i>
-            <div>
-                <small>Первая глава</small>
             </div>
-        </div>
 
-        <div class="nav-center">
-            <span th:text="'Глава ' + ${chapter.orderIndex}"></span>
-        </div>
+            <div class="nav-center">
+                <span th:text="'Глава ' + ${chapter.orderIndex}"></span>
+            </div>
 
-        <div th:if="${nextChapter != null}">
-            <a th:href="@{/chapters/{id}(id=${nextChapter.id})}" class="nav-item">
+            <div th:if="${nextChapter != null}">
+                <a th:href="@{/chapters/{id}(id=${nextChapter.id})}" class="nav-item">
+                    <div>
+                        <small>Следующая глава</small>
+                        <strong th:text="${nextChapter.title}"></strong>
+                    </div>
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </div>
+            <div th:if="${nextChapter == null}" class="nav-item disabled">
                 <div>
-                    <small>Следующая глава</small>
-                    <strong th:text="${nextChapter.title}"></strong>
+                    <small>Последняя глава</small>
                 </div>
                 <i class="fas fa-chevron-right"></i>
-            </a>
-        </div>
-        <div th:if="${nextChapter == null}" class="nav-item disabled">
-            <div>
-                <small>Последняя глава</small>
             </div>
-            <i class="fas fa-chevron-right"></i>
         </div>
+
+        <a th:href="@{/topics/{id}(id=${chapter.topic.id})}" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Назад к теме
+        </a>
     </div>
 
-    <a th:href="@{/topics/{id}(id=${chapter.topic.id})}" class="btn-back">
-        <i class="fas fa-arrow-left"></i> Назад к теме
-    </a>
+    <footer class="footer-custom">
+        <div class="container">
+            <p>&copy; 2025 Электронный учебник "Базы данных". Все права защищены.</p>
+        </div>
+    </footer>
 
-</div>
-
-<footer class="footer-custom">
-    <div class="container">
-        <p>&copy; 2025 Электронный учебник "Базы данных". Все права защищены.</p>
-    </div>
-</footer>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
 
 </body>
 </html>
