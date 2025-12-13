@@ -1,1 +1,1 @@
-# xingsir12-PetProject2JPA-Hibernate
+Электронный учебник, написанный за 5 дней
